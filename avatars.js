@@ -10,7 +10,7 @@
 (function () {
     "use strict";
 
-    const WORKER_URL = "https://rough-pine-d90f.dan13el.workers.dev";
+    const WORKER_URL = "https://api.ps99clans.site";
     // worker (rychlý, cachovaný) -> přímo z prohlížeče na roproxy -> přímo z prohlížeče na Roblox
     // Když worker zrovna nemůže (např. dočasně blokovaný Robloxem), další pokus jde hned
     // na přímé zdroje z prohlížeče, ne znovu na worker.
