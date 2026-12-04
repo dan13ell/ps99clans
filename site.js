@@ -1,31 +1,15 @@
 /* PS99 Clans – sdílené drobnosti pro obsah pod hlavním oknem
  *  - malé tlačítko „Guide & FAQ ↓", které zmizí po posunutí
- *  - reklamy na stránkách s daty (clan/league/player detail) se načtou až po úspěšném
- *    zobrazení dat – nikdy na prázdné / chybové obrazovce
  *  - živé údaje v textu (aktuální válka, top klany) z workeru
  */
 (function () {
     "use strict";
 
     var WORKER_URL = "https://api.ps99clans.site";
-    var ADS_CLIENT = "ca-pub-5302554896051137";
     var root = document.documentElement;
 
-    // ---------------- reklamy ----------------
-    var adsLoaded = !!document.querySelector('script[src*="adsbygoogle.js"]');
-    function loadAds() {
-        if (adsLoaded) return;
-        adsLoaded = true;
-        var s = document.createElement("script");
-        s.async = true;
-        s.crossOrigin = "anonymous";
-        s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADS_CLIENT;
-        document.head.appendChild(s);
-    }
     // stránka s daty zavolá PS99Site.contentReady() po vykreslení, PS99Site.notFound() při chybě
-    function contentReady() {
-        if (root.getAttribute("data-ads") === "defer") loadAds();
-    }
+    function contentReady() {}
     function notFound() {
         var m = document.querySelector('meta[name="robots"]');
         if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
@@ -134,5 +118,5 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
 
-    window.PS99Site = { loadAds: loadAds, contentReady: contentReady, notFound: notFound };
+    window.PS99Site = { contentReady: contentReady, notFound: notFound };
 })();

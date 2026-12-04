@@ -21,7 +21,6 @@ import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://ps99clans.site"
-ADS = "ca-pub-5302554896051137"
 GA = "G-M5T889PLGJ"
 CSS_V = "7"
 JS_V = "3"
@@ -161,11 +160,6 @@ def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "</script>"
 
 
-def ads_tag():
-    return (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}"\n'
-            '     crossorigin="anonymous"></script>')
-
-
 def ga_tag():
     return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script>\n'
             "    <script>\n      window.dataLayer = window.dataLayer || [];\n      function gtag(){dataLayer.push(arguments);}\n"
@@ -296,15 +290,10 @@ def strip_old(s):
     return s
 
 
-def set_ads(s, mode):
+def set_ads(s, mode=None):
+    """Web nemá žádné reklamy: případný starý AdSense tag vždy odstranit."""
     tag_re = re.compile(r'\s*<script async src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js\?client=[^"]*"\s*crossorigin="anonymous"></script>')
-    has = bool(tag_re.search(s))
-    if mode == "static":
-        if not has:
-            s = s.replace("<head>", "<head>\n    " + ads_tag(), 1)
-    else:
-        s = tag_re.sub("", s)
-    return s
+    return tag_re.sub("", s)
 
 
 def replace_block(s, name, content, anchor_before):
@@ -355,7 +344,7 @@ def build_app(p):
     s = read(p["file"])
     s = strip_old(s)
     s = set_ads(s, p["ads"])
-    s = html_tag(s, "sc-page", {"data-ads": p["ads"]})
+    s = html_tag(s, "sc-page")
     s = re.sub(r"<title>.*?</title>", f"<title>{esc(p['title'])}</title>", s, count=1, flags=re.S)
     s = re.sub(r'\s*<meta name="description"[^>]*>', "", s)
     meta, body = partial(p["key"])
@@ -431,8 +420,6 @@ def build_doc(d):
     head = [
         "<!DOCTYPE html>", '<html lang="en" class="sc-doc">', "<head>", "    " + ga_tag(),
     ]
-    if d["ads"] == "static":
-        head.append("    " + ads_tag())
     head += [
         '    <meta charset="utf-8">',
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0">',

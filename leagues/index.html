@@ -497,7 +497,6 @@
     <meta name="twitter:card" content="summary">
     <meta name="theme-color" content="#89B3F9">
     <!--/SC:HEAD-->
-    <link rel="stylesheet" href="/ads.css?v=6">
 </head>
 <body>
 
@@ -539,7 +538,6 @@
         </div>
     </div>
 
-    <script src="/ads.js?v=6"></script>
     <script>
         const WORKER_URL = "https://api.ps99clans.site";
         let allLeaguesData = []; 
@@ -595,7 +593,6 @@
             const list = document.getElementById("clanCardsList");
 
             if (!isSilent && list && !isDataLoaded) {
-                if (window.PS99Ads) PS99Ads.park();
                 list.innerHTML = `<div class="leaderboard-loading">Loading...</div>`;
             }
 
@@ -638,7 +635,6 @@
 
             if (displayData.length === 0) {
                 const msg = allLeaguesData.length === 0 ? "Could not load leagues." : "No leagues found.";
-                if (window.PS99Ads) PS99Ads.park();
                 list.innerHTML = `<div class="leaderboard-loading">${msg}</div>`;
                 if (footerEl) footerEl.style.display = "none";
                 return;
@@ -678,9 +674,7 @@
             if (keepScroll && list.dataset.sig === String(html.length) && list.__html === html) return; // nic se nezměnilo
             list.__html = html;
             list.dataset.sig = String(html.length);
-            if (window.PS99Ads) PS99Ads.park();
             list.innerHTML = html;
-            if (window.PS99Ads) PS99Ads.place({ filtered: isSearching, page: currentPage });
 
             if (pageText) pageText.textContent = currentPage;
 
