@@ -135,11 +135,11 @@
         .lb-switch {
             position: absolute; top: 400px; width: 56px; height: 82px; border: none; cursor: pointer; z-index: 990;
             background: transparent no-repeat center / 100% 100%; -webkit-tap-highlight-color: transparent;
-            filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.25));
+            filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.2));
             transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
         .lb-switch.prev { left: -40px; background-image: url("/images/sipka-leva.png"); }
-        .lb-switch.next { left: 706px; background-image: url("/images/sipka-prava.png"); }
+        .lb-switch.next { left: 726px; background-image: url("/images/sipka-prava.png"); }
         .lb-switch:hover:not(:active) { transform: scale(1.1); }
         .lb-switch:active { transform: scale(0.9); }
         .lb-switch[hidden] { display: none; }
@@ -480,7 +480,7 @@
             // stejné škálování jako ostatní stránky (okno samo je zmenšené přes --k), ať je lišta všude stejně velká
             if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 840 ? `scale(${(winH / 840).toFixed(4)})` : "none"; return; }
             document.body.classList.add("is-mobile");
-            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 650) * 0.92})`;
+            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 960) * 0.92})`;
         }
         window.autoFitScreen = autoFitScreen;
         window.addEventListener("resize", autoFitScreen);
