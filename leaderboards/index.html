@@ -53,7 +53,7 @@
         /* Lišta (hotbar.js) se počítá od prvku .menu-bg. Tady je to neviditelná KOTVA stejně velká jako okna
            ostatních stránek (1100×570, na středu) → lišta je na pixel stejně jako jinde, ať je okno jakkoli velké.
            Viditelné okno (.lb-frame) je posunuté o --up výš, dál od lišty, a roste nahoru. */
-        .game-window { --k: 0.86; --up: 36px; position: relative; display: block; overflow: visible; width: 1100px; height: 570px; }
+        .game-window { --k: 0.86; --up: 16px; position: relative; display: block; overflow: visible; width: 1100px; height: 570px; }
         .menu-bg.lb-anchor { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
         .lb-stage { position: absolute; left: calc(50% - 371.5px * var(--k)); top: calc(570px - var(--up) - 823px * var(--k)); width: 677px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
         .fo, .fo * { font-family: 'Fredoka One', 'Fredoka', sans-serif !important; font-weight: 400 !important; }
@@ -124,7 +124,37 @@
         }
         /* jako ve hře: prvky jdou za sebou, nejsou zarovnané do sloupců */
         .lb-row { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 12px; border-radius: 12px; white-space: nowrap; }
+        .lb-row { cursor: pointer; transition: background-color 0.15s ease; }
+        .lb-row:hover { background-color: rgba(0, 0, 0, 0.045); }
         .lb-row.is-hit { background: #FFF3BF; box-shadow: inset 0 0 0 3px #FFCF33; animation: hitPulse 1.1s ease-out 2; }
+        .lb-row.is-follow { background: #FFF3BF; box-shadow: inset 0 0 0 3px #FFCF33; }
+        /* předbíhání: řádky se přesunou na nové místo (FLIP) a bliknou */
+        .lb-row.moved-up { animation: flashUp 1.6s ease-out; }
+        .lb-row.moved-down { animation: flashDown 1.6s ease-out; }
+        @keyframes flashUp { 0%, 35% { background-color: rgba(70, 220, 110, 0.38); } 100% { background-color: transparent; } }
+        @keyframes flashDown { 0%, 35% { background-color: rgba(255, 90, 90, 0.30); } 100% { background-color: transparent; } }
+
+        /* sledovaný hráč: připnutý řádek nahoře v seznamu */
+        .lb-pin {
+            position: sticky; top: 0; z-index: 5; margin: 0 0 6px; height: 54px;
+            background: #FFF3BF; box-shadow: inset 0 0 0 3px #FFCF33, 0 4px 0 rgba(0, 0, 0, 0.08); cursor: default;
+        }
+        .lb-pin:hover { background-color: #FFF3BF; }
+        .lb-star { flex: 0 0 auto; width: 30px; height: 30px; margin-right: -4px; }
+        .lb-delta {
+            flex: 0 0 auto; padding: 2px 9px; border-radius: 10px; font-size: 19px; line-height: 1.2; color: #FFFFFF;
+            -webkit-text-stroke: 5px #232428; paint-order: stroke fill; border: 3px solid #232428;
+        }
+        .lb-delta.up { background: #45D96B; animation: deltaPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+        .lb-delta.down { background: #FF5A5A; animation: deltaPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+        @keyframes deltaPop { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .lb-unf {
+            margin-left: auto; flex: 0 0 auto; width: 30px; height: 30px; border: none; border-radius: 50%; cursor: pointer;
+            background: #2B2D33; color: #FFFFFF; font-size: 17px; line-height: 30px; text-align: center;
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .lb-unf:hover:not(:active) { transform: scale(1.06); }
+        .lb-unf:active { transform: scale(0.94); }
         @keyframes hitPulse { 0% { background: #FFE27A; } 100% { background: #FFF3BF; } }
         .lb-rank { font-size: 31px; line-height: 1.25; padding: 4px 1px; flex: 0 0 auto; }
         .lb-rank.top { color: #FFD21F; }
@@ -167,7 +197,7 @@
         .lb-search.typing .lb-search-hint { display: none; }
 
         .lb-toast {
-            position: absolute; left: 371.5px; top: 206px; transform: translateX(-50%) translateY(-4px); z-index: 960;
+            position: absolute; left: 371.5px; top: 606px; transform: translateX(-50%) translateY(4px); z-index: 960;
             padding: 6px 15px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 16px;
             white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
@@ -278,7 +308,7 @@
         const HIDE = /test/i;          // interní testovací boardy
         // Ukazují se jen AKTIVNÍ soutěže: stav "live" a konec v budoucnu (RAP, Power apod. bez konce se neukazují)
         const PAGE_SIZE = 100;         // řádků na stránku (API max 100)
-        const REFRESH_MS = 60000;      // tichá obnova aktuální stránky
+        const REFRESH_MS = 30000;      // tichá obnova aktuální stránky (prohlížeč drží odpověď workeru 60 s → každý 2. tik je zdarma)
         const SCAN_PAGES = 100;        // hledání podle jména: kolik stránek po 100 projít (= top 10 000)
         // =====================================================
 
@@ -391,7 +421,7 @@
 
         // ---------- tabule ----------
         function select(b, p) {
-            cur = b; page = p; hitUid = null;
+            cur = b; page = p; hitUid = null; followEntry = null; lastSig = "";
             $("lbToast").classList.remove("show");
             $("lbTitle").textContent = titleOf(b.id);
             renderSwitch();
@@ -406,12 +436,66 @@
             $("lbPage").title = total ? `Page ${page} of ${pages().toLocaleString("en-US")} – type a number and press Enter` : "";
         }
 
+        // ---------- sledování hráče ----------
+        // { boardId: { uid, name } } v localStorage; sleduje se po každém boardu zvlášť
+        let FOLLOW = {};
+        try { FOLLOW = JSON.parse(localStorage.getItem("lbFollow") || "{}") || {}; } catch (e) {}
+        const saveFollow = () => { try { localStorage.setItem("lbFollow", JSON.stringify(FOLLOW)); } catch (e) {} };
+        const followed = () => (cur && FOLLOW[cur.id]) || null;
+        let followEntry = null;              // poslední známý záznam sledovaného hráče
+        const lastRank = {};                 // boardId -> poslední pořadí sledovaného (pro animaci)
+        let lastSig = "";                    // podpis posledních dat → stejná data se nepřekreslují
+        let skipFlip = false;                // po (od)sledování se řádky jen posunou kvůli připnutí → bez animace
+
+        function setFollow(e) {
+            if (!cur || !e) return;
+            FOLLOW[cur.id] = { uid: e.UserID, name: e.Name || e.DisplayName || String(e.UserID) };
+            saveFollow();
+            followEntry = e; lastRank[cur.id] = e.Rank;
+            toast(`Following @${FOLLOW[cur.id].name} – you'll see when they move`);
+        }
+        function unfollow() {
+            if (!cur) return;
+            delete FOLLOW[cur.id]; saveFollow(); followEntry = null; delete lastRank[cur.id];
+            lastSig = ""; skipFlip = true; loadPage(true);
+        }
+
+        const rowHtml = (e, b, cls) => `
+                <div class="lb-row${cls || ""}" data-uid="${e.UserID || ""}" title="Click to follow">
+                    <span class="stroke lb-rank${e.Rank <= 3 ? " top" : ""}">#${e.Rank}</span>
+                    <span class="stroke lb-name" title="${esc(e.DisplayName || "")}">@${esc(e.Name || e.DisplayName || e.UserID)}</span>
+                    <img class="lb-av" data-avatar-uid="${e.UserID || ""}" src="${window.Avatars ? Avatars.src(e.UserID, AV) : ""}" alt="" draggable="false" decoding="async" onerror="window.Avatars && Avatars.broken(this, AV)">
+                    <span class="stroke lb-val">${esc(fmtValue(b, e.Value))}</span>
+                </div>`;
+        function pinHtml(e, b) {
+            return `
+                <div class="lb-row lb-pin" data-pin="1">
+                    <img class="lb-star" src="/images/hotbar/star.png" alt="" draggable="false">
+                    <span class="stroke lb-rank${e.Rank <= 3 ? " top" : ""}" id="lbPinRank">#${e.Rank}</span>
+                    <span class="stroke lb-name">@${esc(e.Name || e.DisplayName || e.UserID)}</span>
+                    <img class="lb-av" data-avatar-uid="${e.UserID || ""}" src="${window.Avatars ? Avatars.src(e.UserID, AV) : ""}" alt="" draggable="false" decoding="async" onerror="window.Avatars && Avatars.broken(this, AV)">
+                    <span class="stroke lb-val">${esc(fmtValue(b, e.Value))}</span>
+                    <span id="lbPinDelta"></span>
+                    <button class="lb-unf" id="lbUnf" title="Stop following" aria-label="Stop following">✕</button>
+                </div>`;
+        }
+        // číslo pořadí se "odpočítá" ze starého na nové
+        function countRank(el, from, to) {
+            const t0 = performance.now(), dur = 900;
+            const step = (t) => {
+                const k = Math.min(1, (t - t0) / dur), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+                el.textContent = "#" + v; el.classList.toggle("top", v <= 3);
+                if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
         async function loadPage(silent) {
             if (!cur) return;
-            const seq = ++loadSeq, b = cur, p = page;
+            const seq = ++loadSeq, b = cur, p = page, f = followed();
             const rows = $("lbRows");
-            const keep = rows.scrollTop;
-            if (!silent) { rows.innerHTML = `<div class="lb-msg">Loading…</div>`; updatePager(); }
+            if (!silent) { lastSig = ""; rows.innerHTML = `<div class="lb-msg">Loading…</div>`; updatePager(); }
+            // 1 dotaz na stránku; sledovaný hráč mimo stránku = 1 dotaz navíc. Obojí cachuje prohlížeč (60 s) i worker.
             const r = await api(`/v1/leaderboards/${encodeURIComponent(b.id)}?page=${p}&pageSize=${PAGE_SIZE}`).catch(() => ({ ok: false }));
             if (seq !== loadSeq) return;
             if (!r.ok) {
@@ -421,25 +505,80 @@
             const d = r.data;
             total = d.total || 0;
             if (page > pages() && total) { page = pages(); return loadPage(silent); }
+            const list = d.entries || [];
+            let fe = null;
+            if (f) {
+                fe = list.find((e) => e.UserID === f.uid) || null;
+                if (!fe) {
+                    const pr = await api(`/v1/leaderboards/${encodeURIComponent(b.id)}/players/${f.uid}`).catch(() => ({ ok: false }));
+                    if (seq !== loadSeq) return;
+                    fe = pr.ok && pr.data && pr.data.entry ? pr.data.entry : (followEntry && followEntry.UserID === f.uid ? followEntry : null);
+                }
+            }
+            const sig = [b.id, p, d.updatedAt, list.length, fe ? fe.Rank + ":" + fe.Value : "-"].join("|");
+            if (silent && sig === lastSig) return;          // nic nového → nic nepřekreslovat
+            lastSig = sig;
             updatePager();
             syncUrl();
             $("lbTitle").dataset.upd = ago(d.updatedAt); renderCount();
-            const list = d.entries || [];
-            if (!list.length) { rows.innerHTML = `<div class="lb-msg">Nobody on this page yet.</div>`; return; }
-            rows.innerHTML = list.map((e) => `
-                <div class="lb-row${hitUid && e.UserID === hitUid ? " is-hit" : ""}" data-uid="${e.UserID || ""}">
-                    <span class="stroke lb-rank${e.Rank <= 3 ? " top" : ""}">#${e.Rank}</span>
-                    <span class="stroke lb-name" title="${esc(e.DisplayName || "")}">@${esc(e.Name || e.DisplayName || e.UserID)}</span>
-                    <img class="lb-av" data-avatar-uid="${e.UserID || ""}" src="${window.Avatars ? Avatars.src(e.UserID, AV) : ""}" alt="" draggable="false" decoding="async" onerror="window.Avatars && Avatars.broken(this, AV)">
-                    <span class="stroke lb-val">${esc(fmtValue(b, e.Value))}</span>
-                </div>`).join("");
+            if (!list.length && !fe) { rows.innerHTML = `<div class="lb-msg">Nobody on this page yet.</div>`; return; }
+
+            // FLIP: zapamatovat staré pozice řádků
+            const old = new Map();
+            if (silent && !skipFlip) rows.querySelectorAll(".lb-row[data-uid]:not(.lb-pin)").forEach((el) => old.set(el.dataset.uid, el.offsetTop));
+            skipFlip = false;
+            const keep = rows.scrollTop;
+
+            const prev = lastRank[b.id];
+            followEntry = fe;
+            rows.innerHTML = (fe ? pinHtml(fe, b) : "") + list.map((e) =>
+                rowHtml(e, b, (hitUid && e.UserID === hitUid ? " is-hit" : "") + (f && e.UserID === f.uid ? " is-follow" : ""))).join("");
             if (window.Avatars) Avatars.fill(rows, AV);
-            if (silent) rows.scrollTop = keep;
-            else {
-                const hit = rows.querySelector(".is-hit");
+
+            if (silent) {
+                rows.scrollTop = keep;
+                // řádky odjedou ze staré pozice na novou, kdo postoupil zeleně, kdo spadl červeně
+                const moved = [];
+                rows.querySelectorAll(".lb-row[data-uid]:not(.lb-pin)").forEach((el) => {
+                    const o = old.get(el.dataset.uid);
+                    if (o === undefined) { if (old.size) { el.style.opacity = "0"; moved.push([el, null]); } return; }
+                    const dy = o - el.offsetTop;
+                    if (dy) { el.style.transform = `translateY(${dy}px)`; el.classList.add(dy > 0 ? "moved-up" : "moved-down"); moved.push([el, dy]); }
+                });
+                if (moved.length) {
+                    void rows.offsetHeight;
+                    moved.forEach(([el]) => { el.style.transition = "transform 0.8s cubic-bezier(0.25, 0.9, 0.3, 1), opacity 0.6s ease"; el.style.transform = ""; el.style.opacity = ""; });
+                    setTimeout(() => moved.forEach(([el]) => { el.style.transition = ""; }), 900);
+                }
+            } else {
+                const hit = rows.querySelector(".is-hit") || rows.querySelector(".is-follow");
                 rows.scrollTop = hit ? hit.offsetTop - rows.clientHeight / 2 + hit.offsetHeight / 2 : 0;
             }
+
+            // sledovaný hráč se posunul → odpočet pořadí + ▲/▼
+            if (fe) {
+                if (prev && prev !== fe.Rank) {
+                    const up = fe.Rank < prev, n = Math.abs(prev - fe.Rank);
+                    countRank($("lbPinRank"), prev, fe.Rank);
+                    $("lbPinDelta").innerHTML = `<span class="stroke lb-delta ${up ? "up" : "down"}">${up ? "▲" : "▼"}${n.toLocaleString("en-US")}</span>`;
+                    toast(up ? `@${f.name} overtook ${n.toLocaleString("en-US")} player${n > 1 ? "s" : ""}!` : `@${f.name} dropped ${n.toLocaleString("en-US")} place${n > 1 ? "s" : ""}`);
+                }
+                lastRank[b.id] = fe.Rank;
+            }
         }
+
+        // klik na hráče = sledovat (znovu klik = přestat), ✕ v připnutém řádku = přestat
+        $("lbRows").addEventListener("click", (ev) => {
+            if (ev.target.closest("#lbUnf")) { unfollow(); return; }
+            const row = ev.target.closest(".lb-row[data-uid]:not(.lb-pin)");
+            if (!row || !cur) return;
+            const uid = Number(row.dataset.uid), f = followed();
+            if (f && f.uid === uid) { unfollow(); return; }
+            const name = (row.querySelector(".lb-name").textContent || "").replace(/^@/, "");
+            const rank = parseInt((row.querySelector(".lb-rank").textContent || "").replace(/\D/g, ""), 10);
+            setFollow({ UserID: uid, Name: name, Rank: rank });
+            lastSig = ""; skipFlip = true; loadPage(true);
+        });
 
         function go(p) {
             if (!cur) return;
@@ -512,8 +651,9 @@
                 entry = r.data.entry;
             }
             if (cur !== b) return;
-            toast(`@${entry.Name || entry.DisplayName || q} is #${Number(entry.Rank).toLocaleString("en-US")}`);
             hitUid = entry.UserID;
+            setFollow(entry);
+            toast(`@${entry.Name || entry.DisplayName || q} is #${Number(entry.Rank).toLocaleString("en-US")} – now following`);
             page = Math.max(1, Math.ceil(entry.Rank / PAGE_SIZE));
             loadPage(false);
         });
@@ -521,7 +661,7 @@
         // ---------- start + obnova ----------
         loadBoards(true);
         setInterval(() => { if (!document.hidden && document.activeElement !== pageInput) loadPage(true); }, REFRESH_MS);
-        setInterval(() => { if (!document.hidden) loadBoards(false); }, 5 * REFRESH_MS);
+        setInterval(() => { if (!document.hidden) loadBoards(false); }, 300000);
         setInterval(() => { if (!document.hidden) renderCount(); }, 30000);
 
         // ---------- šedé "Search" zmizí po kliknutí / psaní ----------
@@ -541,7 +681,7 @@
             scaler.style.transform = sc === 1 ? "none" : `scale(${sc.toFixed(4)})`;
             // Okno roste nahoru nad místo, kde mají okno ostatní stránky (570 px na středu). Zvětší se (max. 0.86)
             // jen tolik, aby logo nahoře nevyjelo z obrazovky (22 px rezerva). 823 = logo + okno v px z Figmy.
-            const UP = 36;                                   // o kolik je okno výš než okna ostatních stránek
+            const UP = 16;                                   // o kolik je okno výš než okna ostatních stránek
             const above = (winH / sc - 570) / 2;
             const k = Math.max(0.7, Math.min(0.86, (above + 570 - UP - 22) / 823));
             const gw = document.querySelector(".game-window");
