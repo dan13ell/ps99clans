@@ -16,9 +16,8 @@
     <title>PS99 Leaderboards – All Active Pet Simulator 99 Contests | PS99 Clans</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;800&family=Roboto:wght@600&display=swap" rel="stylesheet">
 
-    <link rel="preload" as="image" href="/images/main-menu.png">
-    <link rel="preload" as="image" href="/images/grey.png">
-    <link rel="preload" as="image" href="/images/selected.png">
+    <link rel="preload" as="image" href="/images/leaderboards-bg.png">
+    <link rel="preload" as="image" href="/images/page-select.png">
     <link rel="preload" as="image" href="/images/scroller.png">
 
     <style>
@@ -45,158 +44,105 @@
         .game-window { position: relative; display: inline-block; overflow: visible; }
         .menu-bg { display: block; width: auto; height: auto; filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.35)); }
 
-        /* ---------- logo (ikona + text) ---------- */
-        .lb-logo {
-            position: absolute; left: -22px; top: -58px; height: 96px;
-            display: flex; align-items: center; z-index: 998; pointer-events: none;
-        }
-        .lb-logo img { height: 86px; width: auto; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.15)); }
-        .lb-logo span {
-            margin-left: -4px; margin-top: 14px; font-size: 50px; line-height: 1; color: #FFFFFF; letter-spacing: 0.3px;
-            -webkit-text-stroke: 11px #2B2C31; stroke-linejoin: round; -webkit-stroke-linejoin: round;
-            paint-order: stroke fill; font-weight: 800 !important; white-space: nowrap;
-            text-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
-        }
-
+        /* okno = images/leaderboards-bg.png (684×823, logo je v obrázku; rám x 59–679, y 65–799) */
         .close-btn {
-            position: absolute; left: 1044px; top: -30px; width: 72px; height: 73px;
+            position: absolute; left: 623px; top: 35px; width: 72px; height: 73px;
             background: url("/images/X.png") no-repeat center center; background-size: 100% 100%;
             cursor: pointer; z-index: 999;
             filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.35));
             transition: all 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
-        .close-btn:hover:not(:active) { left: 1042px; top: -34px; width: 76px; height: 77px; }
-        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 1047px; top: -29px; width: 66px; height: 67px; }
+        .close-btn:hover:not(:active) { left: 621px; top: 31px; width: 76px; height: 77px; }
+        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 626px; top: 36px; width: 66px; height: 67px; }
 
         .stroke {
             color: #FFFFFF; -webkit-text-stroke: 7px #232428; stroke-linejoin: round; -webkit-stroke-linejoin: round;
             paint-order: stroke fill; font-weight: 800 !important; white-space: nowrap;
         }
 
-        /* ================= LEVÝ PANEL: seznam aktivních leaderboardů ================= */
-        .lb-boards {
-            position: absolute; left: 8px; top: 44px; width: 324px; height: 519px;
-            overflow-y: auto; overflow-x: hidden; z-index: 900;
-            padding: 4px 18px 10px 12px; display: flex; flex-direction: column; gap: 5px;
-            touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
-            scrollbar-width: none;
-        }
-        .lb-boards::-webkit-scrollbar { display: none; }
-        .lb-btn {
-            position: relative; flex-shrink: 0; width: 294px; height: 68px;
-            background: url("/images/grey.png") no-repeat center / 100% 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 18px 6px;
-            cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
-            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
-        }
-        .lb-btn:hover:not(:active) { transform: scale(1.03, 1.05); z-index: 2; }
-        .lb-btn:active { background-image: url("/images/grey-clicked.png"); transform: scale(0.96, 0.93); }
-        .lb-btn.is-active { background-image: url("/images/selected.png"); }
-        .lb-btn.is-active:active { background-image: url("/images/selected-clicked.png"); }
-        .lb-btn-title { font-size: 21px; line-height: 1.15; -webkit-text-stroke-width: 6px; }
-        .lb-btn-time { font-size: 13px; line-height: 1.1; -webkit-text-stroke-width: 4px; color: #E9EEF7; }
-        .lb-btn.is-active .lb-btn-time { color: #FFFFFF; }
-        .lb-btn-time.soon { color: #FFD84D; }
-        .lb-side-msg { padding: 30px 10px; text-align: center; font-size: 18px; color: #8E9099; font-weight: 700 !important; white-space: normal; }
-
-        /* ================= PRAVÁ ČÁST: tabule jako ve hře ================= */
-        .lb-board {
-            position: absolute; left: 352px; top: 16px; width: 722px; height: 538px; z-index: 900;
-            background: #FFFFFF; border-radius: 16px;
-            box-shadow: 0 0 0 3px #E2E5EC, 0 7px 0 3px rgba(0, 0, 0, 0.06);
-        }
+        /* podnadpis = název žebříčku (místo "Leaderboard Contest" v návrhu) */
         .lb-title {
-            position: absolute; left: 0; right: 0; top: 12px; text-align: center;
-            font-size: 19px; line-height: 1.2; color: #2E3036; font-weight: 600 !important; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis; padding: 0 150px;
+            position: absolute; left: 70px; width: 598px; top: 96px; text-align: center;
+            font-size: 29px; line-height: 1.25; color: #111214; font-weight: 700 !important; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; padding: 0 10px; pointer-events: none;
         }
-        .lb-sub {
-            position: absolute; left: 20px; top: 15px; font-size: 13px; color: #A4A8B2; font-weight: 600 !important; white-space: nowrap;
-        }
-        /* světle šedá čára s ubíhajícími (zužujícími se) konci */
-        .lb-line {
-            position: absolute; left: 34px; right: 34px; height: 5px; border-radius: 50%;
-            background: radial-gradient(ellipse at center, #D6D9E0 0%, #D6D9E0 55%, rgba(214, 217, 224, 0) 100%);
-            pointer-events: none;
-        }
-        .lb-line.l1 { top: 44px; }
-        .lb-line.l2 { top: 487px; }
 
-        /* řádky */
+        /* seznam lidí mezi čarami (y 156–726) */
         .lb-rows {
-            position: absolute; left: 0; top: 52px; width: 722px; height: 368px;
-            overflow-y: auto; overflow-x: hidden; padding: 4px 34px 10px 36px;
+            position: absolute; left: 66px; top: 157px; width: 606px; height: 568px; z-index: 900;
+            overflow-y: auto; overflow-x: hidden; padding: 6px 26px 84px 22px;
             touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
-            -webkit-mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
-                    mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
+            -webkit-mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
+                    mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
         }
+        /* jako ve hře: nic není zarovnané do sloupců, prvky jdou prostě za sebou */
         .lb-row {
-            display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px 214px; align-items: center; column-gap: 12px;
-            height: 47px; padding: 0 10px; border-radius: 12px;
+            display: flex; align-items: center; gap: 13px; height: 48px; padding: 0 12px; border-radius: 12px; white-space: nowrap;
         }
         .lb-row.is-hit { background: #FFF3BF; box-shadow: inset 0 0 0 3px #FFCF33; animation: hitPulse 1.1s ease-out 2; }
         @keyframes hitPulse { 0% { background: #FFE27A; } 100% { background: #FFF3BF; } }
-        .lb-rank { font-size: 31px; line-height: 1.2; -webkit-text-stroke-width: 8px; padding: 4px 2px; }
+        .lb-rank { font-size: 31px; line-height: 1.2; -webkit-text-stroke-width: 8px; padding: 4px 1px; flex: 0 0 auto; }
         .lb-rank.top { color: #FFD21F; }
-        .lb-name { font-size: 25px; line-height: 1.25; -webkit-text-stroke-width: 7px; overflow: hidden; text-overflow: ellipsis; padding: 5px 4px; }
-        .lb-av {
-            width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #E4F1FF;
-            box-shadow: 0 0 0 2.5px #232428; justify-self: center;
-        }
-        .lb-val { font-size: 25px; line-height: 1.25; color: #8AF5FF; -webkit-text-stroke-width: 7px; padding: 5px 4px; overflow: hidden; text-overflow: ellipsis; }
-        .lb-msg { padding: 120px 20px 0; text-align: center; font-size: 20px; color: #A4A8B2; font-weight: 700 !important; white-space: normal; }
+        .lb-name { font-size: 26px; line-height: 1.25; -webkit-text-stroke-width: 7px; padding: 5px 3px; flex: 0 1 auto; min-width: 0; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
+        .lb-av { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #E4F1FF; box-shadow: 0 0 0 2.5px #232428; }
+        .lb-val { font-size: 26px; line-height: 1.25; color: #8AF5FF; -webkit-text-stroke-width: 7px; padding: 5px 3px; flex: 0 0 auto; }
+        .lb-msg { padding: 200px 20px 0; text-align: center; font-size: 21px; color: #A4A8B2; font-weight: 700 !important; white-space: normal; }
 
-        /* page select (do čísla jde psát) */
-        .lb-pager {
-            position: absolute; left: 50%; top: 428px; transform: translateX(-50%);
-            width: 250px; height: 50px; border: 4px solid #2B2D33; border-radius: 13px; background: #FFFFFF;
-            display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
-            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
-        }
+        /* page select ze hry (page-select.png + šipky), přes spodek seznamu; do čísla jde psát */
+        .lb-pager { position: absolute; left: 255px; top: 660px; width: 227px; height: 56px; z-index: 950; }
+        .lb-pager-bg { position: absolute; inset: 0; background: url("/images/page-select.png") no-repeat center / 100% 100%; pointer-events: none; }
         .lb-arrow {
-            width: 34px; height: 34px; border: none; background: transparent; cursor: pointer; position: relative;
+            position: absolute; top: 6px; width: 31px; height: 45px; border: none; cursor: pointer; background: transparent no-repeat center / 100% 100%;
             -webkit-tap-highlight-color: transparent; transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
-        .lb-arrow::before {
-            content: ""; position: absolute; inset: 6px 7px; background: #24262B;
-            clip-path: polygon(100% 0, 100% 100%, 8% 50%); border-radius: 3px;
-        }
-        .lb-arrow.next::before { clip-path: polygon(0 0, 0 100%, 92% 50%); }
-        .lb-arrow:hover:not(:active):not(:disabled) { transform: scale(1.12); }
-        .lb-arrow:active:not(:disabled) { transform: scale(0.88); }
-        .lb-arrow:disabled { opacity: 0.22; cursor: default; }
+        .lb-arrow.prev { left: 22px; background-image: url("/images/sipka-leva.png"); }
+        .lb-arrow.next { right: 22px; background-image: url("/images/sipka-prava.png"); }
+        .lb-arrow:hover:not(:active):not(:disabled) { transform: scale(1.08); }
+        .lb-arrow:active:not(:disabled) { transform: scale(0.9); }
+        .lb-arrow:disabled { opacity: 0.25; cursor: default; }
         .lb-page {
-            width: 110px; height: 40px; border: none; outline: none; background: transparent; text-align: center;
-            font-size: 31px; line-height: 1; color: #FFFFFF; -webkit-text-stroke: 7px #2B2D33; paint-order: stroke fill;
+            position: absolute; left: 62px; top: 5px; width: 103px; height: 44px; border: none; outline: none; background: transparent; text-align: center;
+            font-size: 32px; line-height: 1; color: #FFFFFF; -webkit-text-stroke: 7px #2B2D33; paint-order: stroke fill;
             font-weight: 800 !important; user-select: text; caret-color: #2B2D33;
         }
-        .lb-page::-webkit-outer-spin-button, .lb-page::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .lb-of { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); font-size: 16px; color: #A4A8B2; font-weight: 700 !important; white-space: nowrap; }
+        .lb-of { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); font-size: 15px; color: #A4A8B2; font-weight: 700 !important; white-space: nowrap; }
 
-        /* hledání hráče (místo "Unranked @jméno") */
-        .lb-search {
-            position: absolute; left: 50%; top: 497px; transform: translateX(-50%); width: 430px; height: 34px;
-        }
+        /* hledání = bílé pole z návrhu (x 179–564, y 753–800), vpravo šedé "Search" */
+        .lb-search { position: absolute; left: 186px; top: 758px; width: 371px; height: 38px; z-index: 950; }
         .lb-search input {
-            width: 100%; height: 100%; border: 3px solid #2B2D33; border-radius: 17px; background: #FFFFFF; outline: none;
-            padding: 0 44px 0 18px; font-size: 17px; color: #2B2D33; font-weight: 700 !important; user-select: text;
+            width: 100%; height: 100%; border: none; outline: none; background: transparent; border-radius: 19px;
+            padding: 0 16px 0 18px; font-size: 21px; color: #2B2D33; font-weight: 700 !important; user-select: text;
         }
-        .lb-search input::placeholder { color: #B4B8C2; font-weight: 600; }
-        .lb-search button {
-            position: absolute; right: 5px; top: 4px; width: 26px; height: 26px; border: none; cursor: pointer; border-radius: 50%;
-            background: #2B2D33; -webkit-tap-highlight-color: transparent; transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        .lb-search-hint {
+            position: absolute; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none;
+            font-size: 21px; color: #B4B8C2; font-weight: 600 !important;
         }
-        .lb-search button::before { content: ""; position: absolute; left: 7px; top: 6px; width: 8px; height: 8px; border: 2.5px solid #FFF; border-radius: 50%; }
-        .lb-search button::after { content: ""; position: absolute; left: 16px; top: 16px; width: 2.5px; height: 6px; background: #FFF; border-radius: 2px; transform: rotate(-45deg); }
-        .lb-search button:hover:not(:active) { transform: scale(1.1); }
-        .lb-search button:active { transform: scale(0.9); }
+        .lb-search.typing .lb-search-hint { display: none; }
+
         .lb-toast {
-            position: absolute; left: 50%; top: 58px; transform: translateX(-50%) translateY(-4px); z-index: 5;
-            padding: 5px 14px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 14px; font-weight: 700 !important;
+            position: absolute; left: 369px; top: 166px; transform: translateX(-50%) translateY(-4px); z-index: 960;
+            padding: 6px 15px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 15px; font-weight: 700 !important;
             white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
         }
         .lb-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .lb-toast { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+
+        /* přepínání žebříčků: šipky vedle okna */
+        .lb-switch {
+            position: absolute; top: 400px; width: 56px; height: 82px; border: none; cursor: pointer; z-index: 990;
+            background: transparent no-repeat center / 100% 100%; -webkit-tap-highlight-color: transparent;
+            filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.25));
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .lb-switch.prev { left: -40px; background-image: url("/images/sipka-leva.png"); }
+        .lb-switch.next { left: 702px; background-image: url("/images/sipka-prava.png"); }
+        .lb-switch:hover:not(:active) { transform: scale(1.1); }
+        .lb-switch:active { transform: scale(0.9); }
+        .lb-switch[hidden] { display: none; }
+        .lb-count {
+            position: absolute; left: 70px; width: 598px; top: 133px; text-align: center; pointer-events: none;
+            font-size: 14px; color: #A4A8B2; font-weight: 700 !important; white-space: nowrap;
+        }
 
         /* ---------- FEEDBACK / Privacy ---------- */
         .ps99-feedback-btn {
@@ -238,31 +184,27 @@
 
     <div class="app-scaler" id="appScaler">
         <div class="game-window">
-            <img class="menu-bg" src="/images/main-menu.png" draggable="false" alt="">
-            <div class="lb-logo"><img src="/images/hotbar/leaderboards.png" alt="" draggable="false"><span>Leaderboards!</span></div>
+            <img class="menu-bg" src="/images/leaderboards-bg.png" draggable="false" alt="">
 
-            <!-- vlevo: aktivní leaderboardy -->
-            <div class="lb-boards" id="lbBoards"><div class="lb-side-msg">Loading…</div></div>
+            <div class="lb-title" id="lbTitle">&nbsp;</div>
+            <div class="lb-count" id="lbCount"></div>
+            <div class="lb-rows" id="lbRows"><div class="lb-msg">Loading…</div></div>
+            <div class="lb-toast" id="lbToast"></div>
 
-            <!-- vpravo: tabule -->
-            <div class="lb-board" id="lbBoard">
-                <div class="lb-title" id="lbTitle">&nbsp;</div>
-                <div class="lb-sub" id="lbSub"></div>
-                <div class="lb-line l1"></div>
-                <div class="lb-rows" id="lbRows"><div class="lb-msg">Loading…</div></div>
-                <div class="lb-pager">
-                    <button class="lb-arrow prev" id="lbPrev" aria-label="Previous page"></button>
-                    <input class="lb-page" id="lbPage" type="text" inputmode="numeric" value="1" aria-label="Page" autocomplete="off">
-                    <button class="lb-arrow next" id="lbNext" aria-label="Next page"></button>
-                    <span class="lb-of" id="lbOf"></span>
-                </div>
-                <div class="lb-line l2"></div>
-                <div class="lb-toast" id="lbToast"></div>
-                <form class="lb-search" id="lbSearch" autocomplete="off">
-                    <input id="lbSearchInput" type="text" placeholder="Search a player (username or ID)" spellcheck="false" maxlength="40" aria-label="Search a player">
-                    <button type="submit" aria-label="Search"></button>
-                </form>
+            <div class="lb-pager">
+                <div class="lb-pager-bg"></div>
+                <button class="lb-arrow prev" id="lbPrev" aria-label="Previous page"></button>
+                <input class="lb-page" id="lbPage" type="text" inputmode="numeric" value="1" aria-label="Page" autocomplete="off">
+                <button class="lb-arrow next" id="lbNext" aria-label="Next page"></button>
             </div>
+
+            <form class="lb-search" id="lbSearch" autocomplete="off">
+                <input id="lbSearchInput" type="text" spellcheck="false" maxlength="40" aria-label="Search a player (username or ID)">
+                <span class="lb-search-hint">Search</span>
+            </form>
+
+            <button class="lb-switch prev" id="lbBoardPrev" aria-label="Previous leaderboard" hidden></button>
+            <button class="lb-switch next" id="lbBoardNext" aria-label="Next leaderboard" hidden></button>
 
             <a class="close-btn" href="/" aria-label="Close" draggable="false"></a>
         </div>
@@ -284,7 +226,8 @@
             Power:                "Most Power",
         };
         const HIDE = /test/i;          // interní testovací boardy
-        const PAGE_SIZE = 50;          // řádků na stránku (API max 100)
+        // Ukazují se jen AKTIVNÍ soutěže: stav "live" a konec v budoucnu (RAP, Power apod. bez konce se neukazují)
+        const PAGE_SIZE = 100;         // řádků na stránku (API max 100)
         const REFRESH_MS = 60000;      // tichá obnova aktuální stránky
         const SCAN_PAGES = 10;         // záloha hledání podle jména: kolik stránek po 100 projít (= top 1000)
         // =====================================================
@@ -342,44 +285,47 @@
         }
 
         // ---------- levý panel ----------
-        // nadpis tlačítka se zmenší, když se nevejde
-        function fit(el, max, min) {
-            let fs = max; el.style.fontSize = fs + "px";
-            while (el.scrollWidth > el.parentElement.clientWidth - 30 && fs > min) { fs -= 1; el.style.fontSize = fs + "px"; }
+        // ---------- přepínání žebříčků (šipky vedle okna) ----------
+        function renderSwitch() {
+            const many = boards.length > 1;
+            $("lbBoardPrev").hidden = $("lbBoardNext").hidden = !many;
+            const i = cur ? boards.findIndex((x) => x.id === cur.id) : -1;
+            if (many && i >= 0) {
+                $("lbBoardPrev").title = titleOf(boards[(i - 1 + boards.length) % boards.length].id);
+                $("lbBoardNext").title = titleOf(boards[(i + 1) % boards.length].id);
+            }
+            renderCount();
         }
-        function renderBoards() {
-            const box = $("lbBoards");
-            if (!boards.length) { box.innerHTML = `<div class="lb-side-msg">No active leaderboards right now.</div>`; return; }
-            box.innerHTML = boards.map((b) => `
-                <a class="lb-btn${cur && b.id === cur.id ? " is-active" : ""}" href="?board=${esc(b.id)}" data-id="${esc(b.id)}" draggable="false">
-                    <span class="stroke lb-btn-title">${esc(titleOf(b.id))}</span>
-                    <span class="stroke lb-btn-time${b.scoringEndsAt && b.scoringEndsAt - Date.now() / 1000 < 86400 ? " soon" : ""}">${b.scoringEndsAt ? left(b.scoringEndsAt) : "All time"}</span>
-                </a>`).join("");
-            box.querySelectorAll(".lb-btn-title").forEach((el) => fit(el, 21, 14));
+        function renderCount() {
+            const i = cur ? boards.findIndex((x) => x.id === cur.id) : -1;
+            const parts = [];
+            if (boards.length > 1 && i >= 0) parts.push(`${i + 1} / ${boards.length}`);
+            if (cur && cur.scoringEndsAt) parts.push(left(cur.scoringEndsAt));
+            $("lbCount").textContent = parts.join("  ·  ");
         }
-        $("lbBoards").addEventListener("click", (e) => {
-            const a = e.target.closest(".lb-btn");
-            if (!a) return;
-            e.preventDefault();
-            const b = boards.find((x) => x.id === a.dataset.id);
-            if (b && (!cur || b.id !== cur.id)) select(b, 1);
-        });
+        function step(d) {
+            if (boards.length < 2 || !cur) return;
+            const i = boards.findIndex((x) => x.id === cur.id);
+            select(boards[(i + d + boards.length) % boards.length], 1);
+        }
+        $("lbBoardPrev").onclick = () => step(-1);
+        $("lbBoardNext").onclick = () => step(1);
 
         async function loadBoards(first) {
             const r = await api("/v1/leaderboards").catch(() => ({ ok: false }));
-            if (!r.ok) { if (first) $("lbBoards").innerHTML = `<div class="lb-side-msg">Could not load leaderboards. Try again in a minute.</div>`; return; }
+            if (!r.ok) { if (first) { $("lbTitle").textContent = "Leaderboards"; $("lbRows").innerHTML = `<div class="lb-msg">Could not load leaderboards. Try again in a minute.</div>`; } return; }
+            const now = Date.now() / 1000;
             boards = (r.data.leaderboards || [])
-                .filter((b) => b.state === "live" && !HIDE.test(b.id))
-                .sort((a, b) => (a.scoringEndsAt || Infinity) - (b.scoringEndsAt || Infinity));
+                .filter((b) => b.state === "live" && b.scoringEndsAt && b.scoringEndsAt > now && !HIDE.test(b.id))
+                .sort((a, b) => a.scoringEndsAt - b.scoringEndsAt);
             if (first) {
                 const want = new URLSearchParams(location.search);
                 const b = boards.find((x) => x.id.toLowerCase() === (want.get("board") || "").toLowerCase()) || boards[0];
-                renderBoards();
                 if (b) select(b, Math.max(1, parseInt(want.get("page") || "1", 10) || 1));
-                else { $("lbTitle").textContent = "Leaderboards"; $("lbRows").innerHTML = `<div class="lb-msg">No active leaderboards right now.</div>`; }
+                else { $("lbTitle").textContent = "Leaderboards"; $("lbRows").innerHTML = `<div class="lb-msg">No active leaderboard contests right now.</div>`; renderSwitch(); }
             } else {
                 if (cur) cur = boards.find((x) => x.id === cur.id) || cur;
-                renderBoards();
+                renderSwitch();
             }
         }
 
@@ -388,8 +334,7 @@
             cur = b; page = p; hitUid = null;
             $("lbToast").classList.remove("show");
             $("lbTitle").textContent = titleOf(b.id);
-            $("lbSub").textContent = "";
-            document.querySelectorAll(".lb-btn").forEach((x) => x.classList.toggle("is-active", x.dataset.id === b.id));
+            renderSwitch();
             loadPage(false);
         }
 
@@ -398,7 +343,7 @@
             $("lbPage").value = page;
             $("lbPrev").disabled = page <= 1;
             $("lbNext").disabled = page >= pages();
-            $("lbOf").textContent = total ? "of " + pages().toLocaleString("en-US") : "";
+            $("lbPage").title = total ? `Page ${page} of ${pages().toLocaleString("en-US")} – type a number and press Enter` : "";
         }
 
         async function loadPage(silent) {
@@ -418,7 +363,7 @@
             if (page > pages() && total) { page = pages(); return loadPage(silent); }
             updatePager();
             syncUrl();
-            $("lbSub").textContent = ago(d.updatedAt);
+            $("lbTitle").title = ago(d.updatedAt);
             const list = d.entries || [];
             if (!list.length) { rows.innerHTML = `<div class="lb-msg">Nobody on this page yet.</div>`; return; }
             rows.innerHTML = list.map((e) => `
@@ -514,19 +459,22 @@
         loadBoards(true);
         setInterval(() => { if (!document.hidden && document.activeElement !== pageInput) loadPage(true); }, REFRESH_MS);
         setInterval(() => { if (!document.hidden) loadBoards(false); }, 5 * REFRESH_MS);
-        setInterval(() => { if (!document.hidden) document.querySelectorAll(".lb-btn").forEach((a) => {
-            const b = boards.find((x) => x.id === a.dataset.id), t = a.querySelector(".lb-btn-time");
-            if (b && b.scoringEndsAt && t) t.textContent = left(b.scoringEndsAt);
-        }); }, 30000);
+        setInterval(() => { if (!document.hidden) renderCount(); }, 30000);
+
+        // ---------- šedé "Search" zmizí po kliknutí / psaní ----------
+        const sIn = $("lbSearchInput"), sForm = $("lbSearch");
+        const hint = () => sForm.classList.toggle("typing", document.activeElement === sIn || sIn.value !== "");
+        sIn.addEventListener("focus", hint); sIn.addEventListener("blur", hint); sIn.addEventListener("input", hint);
 
         function autoFitScreen() {
             if (window.visualViewport && window.visualViewport.scale > 1.01) return;   // uživatel zoomuje -> nic neměnit
             const scaler = document.getElementById("appScaler");
             if (!scaler) return;
             const winW = document.documentElement.clientWidth, winH = document.documentElement.clientHeight;
-            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 840 ? `scale(${(winH / 840).toFixed(4)})` : "none"; return; }
+            // okno je na výšku (684×823) + lišta pod ním
+            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 1070 ? `scale(${(winH / 1070).toFixed(4)})` : "none"; return; }
             document.body.classList.add("is-mobile");
-            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 650) * 0.92})`;
+            scaler.style.transform = `scale(${Math.min(winW / 820, winH / 1080) * 0.96})`;
         }
         window.autoFitScreen = autoFitScreen;
         window.addEventListener("resize", autoFitScreen);
