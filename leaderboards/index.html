@@ -48,8 +48,10 @@
            škálování stránky a lišta jsou stejné jako jinde. .game-window = vnější
            rám okna (59,65 → 684,823), logo vyčnívá nad něj jako na ostatních stránkách.
            ===================================================================== */
-        .game-window { --k: 0.86; position: relative; display: block; overflow: visible; width: calc(625px * var(--k)); height: calc(758px * var(--k)); }
-        .lb-stage { position: absolute; left: calc(-59px * var(--k)); top: calc(-65px * var(--k)); width: 677px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
+        /* .game-window má STEJNOU výšku jako okna ostatních stránek (570) a spodek rámu sedí na jeho spodku –
+           stránka se pak centruje a lišta sedí přesně jako jinde; vyšší okno roste jen NAHORU. */
+        .game-window { --k: 0.86; position: relative; display: block; overflow: visible; width: calc(625px * var(--k)); height: 570px; }
+        .lb-stage { position: absolute; left: calc(-59px * var(--k)); top: calc(570px - 823px * var(--k)); width: 677px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
         .fo, .fo * { font-family: 'Fredoka One', 'Fredoka', sans-serif !important; font-weight: 400 !important; }
 
         /* Rectangle 34: bílé okno 611×744, obrys 7 px #313336 (vně), zaoblení 19 */
@@ -529,9 +531,10 @@
             if (winW >= 1150) { document.body.classList.remove("is-mobile"); sc = winH < 840 ? winH / 840 : 1; }
             else { document.body.classList.add("is-mobile"); sc = Math.min(winW / 1120, winH / 960) * 0.92; }
             scaler.style.transform = sc === 1 ? "none" : `scale(${sc.toFixed(4)})`;
-            // Okno je na výšku – zvětší se (max. 0.86), jen když je pod ním dost místa na lištu.
-            // 645 px = logo + okno ostatních stránek, 823 px = logo + okno tady (v px z Figmy), 840 = výška návrhu stránky.
-            const k = Math.max(0.78, Math.min(0.86, (winH / sc - 840 + 645) / 823));
+            // Okno roste nahoru nad místo, kde mají okno ostatní stránky (570 px na středu). Zvětší se (max. 0.86)
+            // jen tolik, aby logo nahoře nevyjelo z obrazovky (8 px rezerva). 823 = logo + okno v px z Figmy.
+            const above = (winH / sc - 570) / 2;
+            const k = Math.max(0.7, Math.min(0.86, (above + 570 - 8) / 823));
             const gw = document.querySelector(".game-window");
             if (gw) gw.style.setProperty("--k", k.toFixed(3));
         }
