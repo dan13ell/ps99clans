@@ -386,6 +386,7 @@
         // ---------- tabule ----------
         function select(b, p) {
             cur = b; page = p; hitUid = null;
+            $("lbToast").classList.remove("show");
             $("lbTitle").textContent = titleOf(b.id);
             $("lbSub").textContent = "";
             document.querySelectorAll(".lb-btn").forEach((x) => x.classList.toggle("is-active", x.dataset.id === b.id));
