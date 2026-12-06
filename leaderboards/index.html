@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5T889PLGJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-M5T889PLGJ');
+    </script>
+
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PS99 Leaderboards – All Active Pet Simulator 99 Contests | PS99 Clans</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;800&family=Roboto:wght@600&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="image" href="/images/main-menu.png">
+    <link rel="preload" as="image" href="/images/grey.png">
+    <link rel="preload" as="image" href="/images/selected.png">
+    <link rel="preload" as="image" href="/images/scroller.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif !important;
+            font-weight: 600;
+            user-select: none;
+        }
+        html, body {
+            width: 100vw;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none;
+        }
+        body { background-color: #89b3f9; display: flex; justify-content: center; align-items: center; }
+
+        .app-scaler { position: relative; display: flex; justify-content: center; align-items: center; transform-origin: center center; }
+        .game-window { position: relative; display: inline-block; overflow: visible; }
+        .menu-bg { display: block; width: auto; height: auto; filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.35)); }
+
+        /* ---------- logo (ikona + text) ---------- */
+        .lb-logo {
+            position: absolute; left: -22px; top: -58px; height: 96px;
+            display: flex; align-items: center; z-index: 998; pointer-events: none;
+        }
+        .lb-logo img { height: 86px; width: auto; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.15)); }
+        .lb-logo span {
+            margin-left: -4px; margin-top: 14px; font-size: 50px; line-height: 1; color: #FFFFFF; letter-spacing: 0.3px;
+            -webkit-text-stroke: 11px #2B2C31; stroke-linejoin: round; -webkit-stroke-linejoin: round;
+            paint-order: stroke fill; font-weight: 800 !important; white-space: nowrap;
+            text-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .close-btn {
+            position: absolute; left: 1044px; top: -30px; width: 72px; height: 73px;
+            background: url("/images/X.png") no-repeat center center; background-size: 100% 100%;
+            cursor: pointer; z-index: 999;
+            filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.35));
+            transition: all 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .close-btn:hover:not(:active) { left: 1042px; top: -34px; width: 76px; height: 77px; }
+        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 1047px; top: -29px; width: 66px; height: 67px; }
+
+        .stroke {
+            color: #FFFFFF; -webkit-text-stroke: 7px #232428; stroke-linejoin: round; -webkit-stroke-linejoin: round;
+            paint-order: stroke fill; font-weight: 800 !important; white-space: nowrap;
+        }
+
+        /* ================= LEVÝ PANEL: seznam aktivních leaderboardů ================= */
+        .lb-boards {
+            position: absolute; left: 8px; top: 44px; width: 324px; height: 519px;
+            overflow-y: auto; overflow-x: hidden; z-index: 900;
+            padding: 4px 18px 10px 12px; display: flex; flex-direction: column; gap: 5px;
+            touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
+            scrollbar-width: none;
+        }
+        .lb-boards::-webkit-scrollbar { display: none; }
+        .lb-btn {
+            position: relative; flex-shrink: 0; width: 294px; height: 68px;
+            background: url("/images/grey.png") no-repeat center / 100% 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 18px 6px;
+            cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .lb-btn:hover:not(:active) { transform: scale(1.03, 1.05); z-index: 2; }
+        .lb-btn:active { background-image: url("/images/grey-clicked.png"); transform: scale(0.96, 0.93); }
+        .lb-btn.is-active { background-image: url("/images/selected.png"); }
+        .lb-btn.is-active:active { background-image: url("/images/selected-clicked.png"); }
+        .lb-btn-title { font-size: 21px; line-height: 1.15; -webkit-text-stroke-width: 6px; }
+        .lb-btn-time { font-size: 13px; line-height: 1.1; -webkit-text-stroke-width: 4px; color: #E9EEF7; }
+        .lb-btn.is-active .lb-btn-time { color: #FFFFFF; }
+        .lb-btn-time.soon { color: #FFD84D; }
+        .lb-side-msg { padding: 30px 10px; text-align: center; font-size: 18px; color: #8E9099; font-weight: 700 !important; white-space: normal; }
+
+        /* ================= PRAVÁ ČÁST: tabule jako ve hře ================= */
+        .lb-board {
+            position: absolute; left: 352px; top: 16px; width: 722px; height: 538px; z-index: 900;
+            background: #FFFFFF; border-radius: 16px;
+            box-shadow: 0 0 0 3px #E2E5EC, 0 7px 0 3px rgba(0, 0, 0, 0.06);
+        }
+        .lb-title {
+            position: absolute; left: 0; right: 0; top: 12px; text-align: center;
+            font-size: 19px; line-height: 1.2; color: #2E3036; font-weight: 600 !important; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; padding: 0 150px;
+        }
+        .lb-sub {
+            position: absolute; left: 20px; top: 15px; font-size: 13px; color: #A4A8B2; font-weight: 600 !important; white-space: nowrap;
+        }
+        /* světle šedá čára s ubíhajícími (zužujícími se) konci */
+        .lb-line {
+            position: absolute; left: 34px; right: 34px; height: 5px; border-radius: 50%;
+            background: radial-gradient(ellipse at center, #D6D9E0 0%, #D6D9E0 55%, rgba(214, 217, 224, 0) 100%);
+            pointer-events: none;
+        }
+        .lb-line.l1 { top: 44px; }
+        .lb-line.l2 { top: 487px; }
+
+        /* řádky */
+        .lb-rows {
+            position: absolute; left: 0; top: 52px; width: 722px; height: 368px;
+            overflow-y: auto; overflow-x: hidden; padding: 4px 34px 10px 36px;
+            touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
+            -webkit-mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
+                    mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
+        }
+        .lb-row {
+            display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px 214px; align-items: center; column-gap: 12px;
+            height: 47px; padding: 0 10px; border-radius: 12px;
+        }
+        .lb-row.is-hit { background: #FFF3BF; box-shadow: inset 0 0 0 3px #FFCF33; animation: hitPulse 1.1s ease-out 2; }
+        @keyframes hitPulse { 0% { background: #FFE27A; } 100% { background: #FFF3BF; } }
+        .lb-rank { font-size: 31px; line-height: 1.2; -webkit-text-stroke-width: 8px; padding: 4px 2px; }
+        .lb-rank.top { color: #FFD21F; }
+        .lb-name { font-size: 25px; line-height: 1.25; -webkit-text-stroke-width: 7px; overflow: hidden; text-overflow: ellipsis; padding: 5px 4px; }
+        .lb-av {
+            width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #E4F1FF;
+            box-shadow: 0 0 0 2.5px #232428; justify-self: center;
+        }
+        .lb-val { font-size: 25px; line-height: 1.25; color: #8AF5FF; -webkit-text-stroke-width: 7px; padding: 5px 4px; overflow: hidden; text-overflow: ellipsis; }
+        .lb-msg { padding: 120px 20px 0; text-align: center; font-size: 20px; color: #A4A8B2; font-weight: 700 !important; white-space: normal; }
+
+        /* page select (do čísla jde psát) */
+        .lb-pager {
+            position: absolute; left: 50%; top: 428px; transform: translateX(-50%);
+            width: 250px; height: 50px; border: 4px solid #2B2D33; border-radius: 13px; background: #FFFFFF;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+        }
+        .lb-arrow {
+            width: 34px; height: 34px; border: none; background: transparent; cursor: pointer; position: relative;
+            -webkit-tap-highlight-color: transparent; transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .lb-arrow::before {
+            content: ""; position: absolute; inset: 6px 7px; background: #24262B;
+            clip-path: polygon(100% 0, 100% 100%, 8% 50%); border-radius: 3px;
+        }
+        .lb-arrow.next::before { clip-path: polygon(0 0, 0 100%, 92% 50%); }
+        .lb-arrow:hover:not(:active):not(:disabled) { transform: scale(1.12); }
+        .lb-arrow:active:not(:disabled) { transform: scale(0.88); }
+        .lb-arrow:disabled { opacity: 0.22; cursor: default; }
+        .lb-page {
+            width: 110px; height: 40px; border: none; outline: none; background: transparent; text-align: center;
+            font-size: 31px; line-height: 1; color: #FFFFFF; -webkit-text-stroke: 7px #2B2D33; paint-order: stroke fill;
+            font-weight: 800 !important; user-select: text; caret-color: #2B2D33;
+        }
+        .lb-page::-webkit-outer-spin-button, .lb-page::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .lb-of { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); font-size: 16px; color: #A4A8B2; font-weight: 700 !important; white-space: nowrap; }
+
+        /* hledání hráče (místo "Unranked @jméno") */
+        .lb-search {
+            position: absolute; left: 50%; top: 497px; transform: translateX(-50%); width: 430px; height: 34px;
+        }
+        .lb-search input {
+            width: 100%; height: 100%; border: 3px solid #2B2D33; border-radius: 17px; background: #FFFFFF; outline: none;
+            padding: 0 44px 0 18px; font-size: 17px; color: #2B2D33; font-weight: 700 !important; user-select: text;
+        }
+        .lb-search input::placeholder { color: #B4B8C2; font-weight: 600; }
+        .lb-search button {
+            position: absolute; right: 5px; top: 4px; width: 26px; height: 26px; border: none; cursor: pointer; border-radius: 50%;
+            background: #2B2D33; -webkit-tap-highlight-color: transparent; transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .lb-search button::before { content: ""; position: absolute; left: 7px; top: 6px; width: 8px; height: 8px; border: 2.5px solid #FFF; border-radius: 50%; }
+        .lb-search button::after { content: ""; position: absolute; left: 16px; top: 16px; width: 2.5px; height: 6px; background: #FFF; border-radius: 2px; transform: rotate(-45deg); }
+        .lb-search button:hover:not(:active) { transform: scale(1.1); }
+        .lb-search button:active { transform: scale(0.9); }
+        .lb-toast {
+            position: absolute; left: 50%; top: 58px; transform: translateX(-50%) translateY(-4px); z-index: 5;
+            padding: 5px 14px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 14px; font-weight: 700 !important;
+            white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        .lb-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .lb-toast { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+
+        /* ---------- FEEDBACK / Privacy ---------- */
+        .ps99-feedback-btn {
+            position: fixed; top: 14px; right: 14px; z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+            padding: 5px 13px; background: #FFFFFF; border: 2.5px solid #000000; border-radius: 9px;
+            color: #000000; font-size: 13.5px; font-weight: 600 !important; font-family: 'Fredoka', sans-serif !important;
+            text-decoration: none; box-shadow: 0 3px 0 #000000, 0 5px 10px rgba(0, 0, 0, 0.2); cursor: pointer;
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1),
+                        box-shadow 0.044s cubic-bezier(0.1, 0.9, 0.2, 1),
+                        background-color 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+            user-select: none;
+        }
+        .ps99-feedback-btn:hover:not(:active) { background-color: #F0F4FF; transform: translateY(-1.5px) scale(1.02); box-shadow: 0 4.5px 0 #000000, 0 7px 12px rgba(0, 0, 0, 0.25); }
+        .ps99-feedback-btn:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 #000000, 0 2px 4px rgba(0, 0, 0, 0.2); background-color: #E2E8F0; }
+
+        .privacy-link {
+            position: fixed; bottom: 14px; right: 14px; z-index: 99999;
+            color: #FFFFFF; font-size: 13px; font-weight: 700 !important; text-decoration: underline;
+            -webkit-text-stroke: 2.5px #000000; paint-order: stroke fill; cursor: pointer;
+            opacity: 0.8; transition: opacity 0.2s ease;
+        }
+        .privacy-link:hover { opacity: 1; }
+    </style>
+<!--SC:HEAD-->
+    <meta name="description" content="Every active Pet Simulator 99 leaderboard contest in one place: live standings, times and scores, page by page, with player search.">
+    <link rel="canonical" href="https://ps99clans.site/leaderboards/">
+    <meta property="og:url" content="https://ps99clans.site/leaderboards/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PS99 Clans">
+    <meta property="og:title" content="PS99 Leaderboards – All Active Pet Simulator 99 Contests | PS99 Clans">
+    <meta property="og:description" content="Every active Pet Simulator 99 leaderboard contest in one place: live standings, times and scores, page by page, with player search.">
+    <meta property="og:image" content="https://ps99clans.site/images/favicon.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#89B3F9">
+    <!--/SC:HEAD-->
+</head>
+<body>
+
+    <div class="app-scaler" id="appScaler">
+        <div class="game-window">
+            <img class="menu-bg" src="/images/main-menu.png" draggable="false" alt="">
+            <div class="lb-logo"><img src="/images/hotbar/leaderboards.png" alt="" draggable="false"><span>Leaderboards!</span></div>
+
+            <!-- vlevo: aktivní leaderboardy -->
+            <div class="lb-boards" id="lbBoards"><div class="lb-side-msg">Loading…</div></div>
+
+            <!-- vpravo: tabule -->
+            <div class="lb-board" id="lbBoard">
+                <div class="lb-title" id="lbTitle">&nbsp;</div>
+                <div class="lb-sub" id="lbSub"></div>
+                <div class="lb-line l1"></div>
+                <div class="lb-rows" id="lbRows"><div class="lb-msg">Loading…</div></div>
+                <div class="lb-pager">
+                    <button class="lb-arrow prev" id="lbPrev" aria-label="Previous page"></button>
+                    <input class="lb-page" id="lbPage" type="text" inputmode="numeric" value="1" aria-label="Page" autocomplete="off">
+                    <button class="lb-arrow next" id="lbNext" aria-label="Next page"></button>
+                    <span class="lb-of" id="lbOf"></span>
+                </div>
+                <div class="lb-line l2"></div>
+                <div class="lb-toast" id="lbToast"></div>
+                <form class="lb-search" id="lbSearch" autocomplete="off">
+                    <input id="lbSearchInput" type="text" placeholder="Search a player (username or ID)" spellcheck="false" maxlength="40" aria-label="Search a player">
+                    <button type="submit" aria-label="Search"></button>
+                </form>
+            </div>
+
+            <a class="close-btn" href="/" aria-label="Close" draggable="false"></a>
+        </div>
+    </div>
+
+    <script src="/avatars.js?v=4"></script>
+    <script>
+        const WORKER_URL = "https://api.ps99clans.site";
+
+        // ===================== NASTAVENÍ =====================
+        // Názvy leaderboardů (API vrací jen id). Neznámé id se rozdělí podle velkých písmen.
+        const TITLES = {
+            PSXRebornSpeedrun:    "First to Reach Tech Portal",
+            PSXRebornEggs:        "Most Eggs Hatched",
+            MysteryStoreRainbow:  "Mystery Store Rainbow",
+            SoccerGlobalShootout: "Global Shootout",
+            SpaceMineLBPart1:     "Space Mine – Part 1",
+            RAP:                  "Most RAP",
+            Power:                "Most Power",
+        };
+        const HIDE = /test/i;          // interní testovací boardy
+        const PAGE_SIZE = 50;          // řádků na stránku (API max 100)
+        const REFRESH_MS = 60000;      // tichá obnova aktuální stránky
+        const SCAN_PAGES = 10;         // záloha hledání podle jména: kolik stránek po 100 projít (= top 1000)
+        // =====================================================
+
+        const MAXI = 2147483647;
+        const AV = { size: "48x48", circular: false };
+        const $ = (id) => document.getElementById(id);
+        const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const titleOf = (id) => TITLES[id] || id.replace(/LB(?=Part|$)/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/Part ?(\d+)/, "– Part $1");
+
+        let boards = [], cur = null, page = 1, total = 0, hitUid = null, loadSeq = 0;
+
+        // ---------- formáty ----------
+        function dur(sec) {
+            sec = Math.max(0, Math.floor(sec));
+            const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+            return `${h}h ${m}m ${s}s`;
+        }
+        function abbr(v) {
+            const units = ["", "k", "m", "b", "t", "q"];
+            let i = 0, n = Math.abs(v);
+            while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+            const d = n >= 100 ? 0 : n >= 10 ? 1 : 2;
+            return (v < 0 ? "-" : "") + (+n.toFixed(d)) + units[i];
+        }
+        function fmtValue(b, v) {
+            if (/speedrun/i.test(b.id) || (v > MAXI - 400 * 86400 && v <= MAXI)) return dur(MAXI - v);   // obrácený čas: nejrychlejší = nejvyšší
+            return v < 1e6 ? Number(v).toLocaleString("en-US") : abbr(v);
+        }
+        function left(ts) {
+            const s = ts - Date.now() / 1000;
+            if (s <= 0) return "Ending…";
+            const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+            return "Ends in " + (d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`);
+        }
+        function ago(ts) {
+            if (!ts) return "";
+            const s = Math.max(0, Date.now() / 1000 - ts);
+            return "Updated " + (s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : Math.floor(s / 3600) + "h ago");
+        }
+
+        async function api(path) {
+            const r = await fetch(WORKER_URL + path);
+            let j = null;
+            try { j = await r.json(); } catch (e) {}
+            return { ok: r.ok && j && j.status === "ok", status: r.status, data: j && j.data, raw: j };
+        }
+
+        // ---------- URL ----------
+        function syncUrl() {
+            const q = new URLSearchParams();
+            if (cur) q.set("board", cur.id);
+            if (page > 1) q.set("page", page);
+            history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
+        }
+
+        // ---------- levý panel ----------
+        // nadpis tlačítka se zmenší, když se nevejde
+        function fit(el, max, min) {
+            let fs = max; el.style.fontSize = fs + "px";
+            while (el.scrollWidth > el.parentElement.clientWidth - 30 && fs > min) { fs -= 1; el.style.fontSize = fs + "px"; }
+        }
+        function renderBoards() {
+            const box = $("lbBoards");
+            if (!boards.length) { box.innerHTML = `<div class="lb-side-msg">No active leaderboards right now.</div>`; return; }
+            box.innerHTML = boards.map((b) => `
+                <a class="lb-btn${cur && b.id === cur.id ? " is-active" : ""}" href="?board=${esc(b.id)}" data-id="${esc(b.id)}" draggable="false">
+                    <span class="stroke lb-btn-title">${esc(titleOf(b.id))}</span>
+                    <span class="stroke lb-btn-time${b.scoringEndsAt && b.scoringEndsAt - Date.now() / 1000 < 86400 ? " soon" : ""}">${b.scoringEndsAt ? left(b.scoringEndsAt) : "All time"}</span>
+                </a>`).join("");
+            box.querySelectorAll(".lb-btn-title").forEach((el) => fit(el, 21, 14));
+        }
+        $("lbBoards").addEventListener("click", (e) => {
+            const a = e.target.closest(".lb-btn");
+            if (!a) return;
+            e.preventDefault();
+            const b = boards.find((x) => x.id === a.dataset.id);
+            if (b && (!cur || b.id !== cur.id)) select(b, 1);
+        });
+
+        async function loadBoards(first) {
+            const r = await api("/v1/leaderboards").catch(() => ({ ok: false }));
+            if (!r.ok) { if (first) $("lbBoards").innerHTML = `<div class="lb-side-msg">Could not load leaderboards. Try again in a minute.</div>`; return; }
+            boards = (r.data.leaderboards || [])
+                .filter((b) => b.state === "live" && !HIDE.test(b.id))
+                .sort((a, b) => (a.scoringEndsAt || Infinity) - (b.scoringEndsAt || Infinity));
+            if (first) {
+                const want = new URLSearchParams(location.search);
+                const b = boards.find((x) => x.id.toLowerCase() === (want.get("board") || "").toLowerCase()) || boards[0];
+                renderBoards();
+                if (b) select(b, Math.max(1, parseInt(want.get("page") || "1", 10) || 1));
+                else { $("lbTitle").textContent = "Leaderboards"; $("lbRows").innerHTML = `<div class="lb-msg">No active leaderboards right now.</div>`; }
+            } else {
+                if (cur) cur = boards.find((x) => x.id === cur.id) || cur;
+                renderBoards();
+            }
+        }
+
+        // ---------- tabule ----------
+        function select(b, p) {
+            cur = b; page = p; hitUid = null;
+            $("lbTitle").textContent = titleOf(b.id);
+            $("lbSub").textContent = "";
+            document.querySelectorAll(".lb-btn").forEach((x) => x.classList.toggle("is-active", x.dataset.id === b.id));
+            loadPage(false);
+        }
+
+        function pages() { return Math.max(1, Math.ceil(total / PAGE_SIZE)); }
+        function updatePager() {
+            $("lbPage").value = page;
+            $("lbPrev").disabled = page <= 1;
+            $("lbNext").disabled = page >= pages();
+            $("lbOf").textContent = total ? "of " + pages().toLocaleString("en-US") : "";
+        }
+
+        async function loadPage(silent) {
+            if (!cur) return;
+            const seq = ++loadSeq, b = cur, p = page;
+            const rows = $("lbRows");
+            const keep = rows.scrollTop;
+            if (!silent) { rows.innerHTML = `<div class="lb-msg">Loading…</div>`; updatePager(); }
+            const r = await api(`/v1/leaderboards/${encodeURIComponent(b.id)}?page=${p}&pageSize=${PAGE_SIZE}`).catch(() => ({ ok: false }));
+            if (seq !== loadSeq) return;
+            if (!r.ok) {
+                if (!silent) rows.innerHTML = `<div class="lb-msg">Could not load this leaderboard. Try again in a minute.</div>`;
+                return;
+            }
+            const d = r.data;
+            total = d.total || 0;
+            if (page > pages() && total) { page = pages(); return loadPage(silent); }
+            updatePager();
+            syncUrl();
+            $("lbSub").textContent = ago(d.updatedAt);
+            const list = d.entries || [];
+            if (!list.length) { rows.innerHTML = `<div class="lb-msg">Nobody on this page yet.</div>`; return; }
+            rows.innerHTML = list.map((e) => `
+                <div class="lb-row${hitUid && e.UserID === hitUid ? " is-hit" : ""}" data-uid="${e.UserID || ""}">
+                    <span class="stroke lb-rank${e.Rank <= 3 ? " top" : ""}">#${e.Rank}</span>
+                    <span class="stroke lb-name" title="${esc(e.DisplayName || "")}">@${esc(e.Name || e.DisplayName || e.UserID)}</span>
+                    <img class="lb-av" data-avatar-uid="${e.UserID || ""}" src="${window.Avatars ? Avatars.src(e.UserID, AV) : ""}" alt="" draggable="false" decoding="async" onerror="window.Avatars && Avatars.broken(this, AV)">
+                    <span class="stroke lb-val">${esc(fmtValue(b, e.Value))}</span>
+                </div>`).join("");
+            if (window.Avatars) Avatars.fill(rows, AV);
+            if (silent) rows.scrollTop = keep;
+            else {
+                const hit = rows.querySelector(".is-hit");
+                rows.scrollTop = hit ? hit.offsetTop - rows.clientHeight / 2 + hit.offsetHeight / 2 : 0;
+            }
+        }
+
+        function go(p) {
+            if (!cur) return;
+            p = Math.min(pages(), Math.max(1, p | 0));
+            if (p === page) { updatePager(); return; }
+            page = p; hitUid = null; loadPage(false);
+        }
+        $("lbPrev").onclick = () => go(page - 1);
+        $("lbNext").onclick = () => go(page + 1);
+        const pageInput = $("lbPage");
+        pageInput.addEventListener("input", () => { pageInput.value = pageInput.value.replace(/\D/g, "").slice(0, 5); });
+        pageInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pageInput.blur(); } });
+        pageInput.addEventListener("focus", () => pageInput.select());
+        pageInput.addEventListener("blur", () => go(parseInt(pageInput.value, 10) || page));
+
+        // ---------- hledání hráče ----------
+        let toastT = null;
+        function toast(msg) {
+            const t = $("lbToast");
+            t.textContent = msg; t.classList.add("show");
+            clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3500);
+        }
+        // jméno -> Roblox ID přes worker (/roblox/userid). Když ho worker ještě neumí, vrátí null.
+        async function idFromName(name) {
+            try {
+                const r = await fetch(`${WORKER_URL}/roblox/userid?name=${encodeURIComponent(name)}`);
+                const j = await r.json();
+                if (j && j.status === "ok" && "id" in j) return j.id ? Number(j.id) : 0;   // 0 = takový hráč neexistuje
+            } catch (e) {}
+            return null;
+        }
+        // záloha: projde top stránky boardu a hledá jméno / display name
+        async function scanForName(b, name) {
+            const n = name.toLowerCase();
+            for (let p = 1; p <= SCAN_PAGES; p += 5) {
+                const batch = await Promise.all([0, 1, 2, 3, 4].map((k) => p + k <= SCAN_PAGES
+                    ? api(`/v1/leaderboards/${encodeURIComponent(b.id)}?page=${p + k}&pageSize=100`).catch(() => ({ ok: false })) : null));
+                for (const r of batch) {
+                    if (!r || !r.ok) continue;
+                    const e = (r.data.entries || []).find((x) => (x.Name || "").toLowerCase() === n || (x.DisplayName || "").toLowerCase() === n);
+                    if (e) return e;
+                }
+                if (batch.some((r) => r && r.ok && (r.data.entries || []).length < 100)) break;
+            }
+            return null;
+        }
+        $("lbSearch").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const q = $("lbSearchInput").value.trim().replace(/^@/, "");
+            if (!q || !cur) return;
+            const b = cur;
+            toast("Searching…");
+            let entry = null, uid = null;
+            if (/^\d{3,}$/.test(q)) uid = Number(q);
+            else if (/^[A-Za-z0-9_]{3,20}$/.test(q)) {
+                uid = await idFromName(q);
+                if (uid === 0) { toast(`Player "${q}" doesn't exist`); return; }
+                if (uid === null) {
+                    entry = await scanForName(b, q);
+                    if (!entry) { toast(`@${q} isn't in the top ${(SCAN_PAGES * 100).toLocaleString("en-US")} of this board`); return; }
+                }
+            } else { toast("Type a Roblox username or user ID"); return; }
+
+            if (!entry) {
+                const r = await api(`/v1/leaderboards/${encodeURIComponent(b.id)}/players/${uid}`).catch(() => ({ ok: false }));
+                if (!r.ok) { toast(r.status === 404 ? `@${q} isn't on this leaderboard (yet)` : "Search failed, try again"); return; }
+                entry = r.data.entry;
+            }
+            if (cur !== b) return;
+            toast(`@${entry.Name || entry.DisplayName || q} is #${Number(entry.Rank).toLocaleString("en-US")}`);
+            hitUid = entry.UserID;
+            page = Math.max(1, Math.ceil(entry.Rank / PAGE_SIZE));
+            loadPage(false);
+        });
+
+        // ---------- start + obnova ----------
+        loadBoards(true);
+        setInterval(() => { if (!document.hidden && document.activeElement !== pageInput) loadPage(true); }, REFRESH_MS);
+        setInterval(() => { if (!document.hidden) loadBoards(false); }, 5 * REFRESH_MS);
+        setInterval(() => { if (!document.hidden) document.querySelectorAll(".lb-btn").forEach((a) => {
+            const b = boards.find((x) => x.id === a.dataset.id), t = a.querySelector(".lb-btn-time");
+            if (b && b.scoringEndsAt && t) t.textContent = left(b.scoringEndsAt);
+        }); }, 30000);
+
+        function autoFitScreen() {
+            if (window.visualViewport && window.visualViewport.scale > 1.01) return;   // uživatel zoomuje -> nic neměnit
+            const scaler = document.getElementById("appScaler");
+            if (!scaler) return;
+            const winW = document.documentElement.clientWidth, winH = document.documentElement.clientHeight;
+            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 840 ? `scale(${(winH / 840).toFixed(4)})` : "none"; return; }
+            document.body.classList.add("is-mobile");
+            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 650) * 0.92})`;
+        }
+        window.autoFitScreen = autoFitScreen;
+        window.addEventListener("resize", autoFitScreen);
+        window.addEventListener("orientationchange", autoFitScreen);
+        autoFitScreen();
+    </script>
+
+    <a href="https://forms.gle/2DWB7Hzcv2XZ1PVCA" target="_blank" class="ps99-feedback-btn">
+        FEEDBACK
+    </a>
+
+    <a href="/privacy/" class="privacy-link">Privacy Policy</a>
+    <script src="/scrollbar.js"></script>
+    <script src="/hotbar.js?v=10"></script>
+</body>
+</html>
