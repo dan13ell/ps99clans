@@ -14,9 +14,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PS99 Leaderboards – All Active Pet Simulator 99 Contests | PS99 Clans</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;800&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;800&family=Fredoka+One&family=Roboto:wght@600&display=swap" rel="stylesheet">
 
-    <link rel="preload" as="image" href="/images/leaderboards-bg.png">
+    <link rel="preload" as="image" href="/images/leaderboards-pattern.png">
     <link rel="preload" as="image" href="/images/page-select.png">
     <link rel="preload" as="image" href="/images/scroller.png">
 
@@ -41,59 +41,87 @@
         body { background-color: #89b3f9; display: flex; justify-content: center; align-items: center; }
 
         .app-scaler { position: relative; display: flex; justify-content: center; align-items: center; transform-origin: center center; }
-        /* Okno je na výšku a je vyšší než na ostatních stránkách. Aby lišta i škálování stránky byly STEJNÉ
-           jako jinde, zmenší se jen samotné okno (.lb-stage, faktor --k) a .game-window má velikost jen rámu
-           (rám v obrázku: x 59–683, y 65–823) – logo pak vyčnívá nad okno stejně jako na ostatních stránkách. */
+        /* =====================================================================
+           Okno podle Figmy (PS99 → "Group 36", 677×816). Souřadnice níže jsou ve
+           Figma pixelech vůči levému hornímu rohu té skupiny (.lb-stage).
+           Okno je vyšší než na ostatních stránkách, proto se zmenší jen ono (--k);
+           škálování stránky a lišta jsou stejné jako jinde. .game-window = vnější
+           rám okna (59,65 → 684,823), logo vyčnívá nad něj jako na ostatních stránkách.
+           ===================================================================== */
         .game-window { --k: 0.78; position: relative; display: block; overflow: visible; width: calc(625px * var(--k)); height: calc(758px * var(--k)); }
-        .lb-stage { position: absolute; left: calc(-59px * var(--k)); top: calc(-65px * var(--k)); width: 684px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
-        .menu-bg { display: block; width: 684px; height: 823px; filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.35)); }
+        .lb-stage { position: absolute; left: calc(-59px * var(--k)); top: calc(-65px * var(--k)); width: 677px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
+        .fo, .fo * { font-family: 'Fredoka One', 'Fredoka', sans-serif !important; font-weight: 400 !important; }
 
-        /* okno = images/leaderboards-bg.png (684×823, logo je v obrázku; rám x 59–679, y 65–799) */
+        /* Rectangle 34: bílé okno 611×744, obrys 7 px #313336 (vně), zaoblení 19 */
+        .menu-bg {
+            position: absolute; left: 59px; top: 65px; width: 625px; height: 758px;
+            background: #FFFFFF; border: 7px solid #313336; border-radius: 26px; overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+        }
+        /* "good 1": vzor ikonek, 74 % krytí, ořez obrázku 60 % šířky od 2,1 % (= main-menu.png, ostrý zdroj) */
+        .lb-pattern {
+            position: absolute; left: -21.3px; top: 0; width: 1018.3px; height: 744px; opacity: 0.74;
+            background: url("/images/leaderboards-pattern.png") no-repeat 0 0 / 100% 100%; pointer-events: none;
+        }
+
+        /* logo "Group 37": ikona 114×128 na 0,0 + text Fredoka One 54 px, bílý, obrys 5 px #2A2B31 */
+        .lb-logo-ic { position: absolute; left: 0; top: 0; width: 114px; height: 128px; z-index: 980; pointer-events: none; }
+        .lb-logo-tx {
+            position: absolute; left: 90px; top: 32px; z-index: 981; pointer-events: none;
+            font-size: 54px; line-height: normal; color: #FFFFFF; white-space: nowrap;
+            -webkit-text-stroke: 10px #2A2B31; paint-order: stroke fill;
+        }
+
         .close-btn {
-            position: absolute; left: 627px; top: 35px; width: 72px; height: 73px;
+            position: absolute; left: 628px; top: 35px; width: 72px; height: 73px;
             background: url("/images/X.png") no-repeat center center; background-size: 100% 100%;
             cursor: pointer; z-index: 999;
             filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.35));
             transition: all 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
-        .close-btn:hover:not(:active) { left: 625px; top: 31px; width: 76px; height: 77px; }
-        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 630px; top: 36px; width: 66px; height: 67px; }
+        .close-btn:hover:not(:active) { left: 626px; top: 31px; width: 76px; height: 77px; }
+        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 631px; top: 36px; width: 66px; height: 67px; }
 
         .stroke {
-            color: #FFFFFF; -webkit-text-stroke: 7px #232428; stroke-linejoin: round; -webkit-stroke-linejoin: round;
-            paint-order: stroke fill; font-weight: 800 !important; white-space: nowrap;
+            color: #FFFFFF; -webkit-text-stroke: 8px #232428; paint-order: stroke fill; white-space: nowrap;
         }
 
-        /* podnadpis = název žebříčku (místo "Leaderboard Contest" v návrhu) */
+        /* "Leaderboard Contest" → název žebříčku: Fredoka One 32 px, černá, na středu okna (box y 97) */
         .lb-title {
-            position: absolute; left: 70px; width: 598px; top: 96px; text-align: center;
-            font-size: 29px; line-height: 1.25; color: #111214; font-weight: 700 !important; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis; padding: 0 10px; pointer-events: none;
+            position: absolute; left: 66px; width: 611px; top: 97px; text-align: center; padding: 0 70px;
+            font-size: 32px; line-height: normal; color: #000000; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; pointer-events: none;
         }
 
-        /* seznam lidí mezi čarami (y 156–726) */
+        /* Rectangle 35 / 36: šedé čáry 529×8, gradient průhledná → #CBCDCD (52,9 %) → průhledná; obě na středu okna */
+        .lb-line {
+            position: absolute; left: 107px; width: 529px; height: 8px; pointer-events: none;
+            background: linear-gradient(90deg, rgba(203, 205, 205, 0) 0%, #CBCDCD 52.885%, rgba(203, 205, 205, 0) 100%);
+        }
+        .lb-line.l1 { top: 148px; }
+        .lb-line.l2 { top: 728px; }
+
+        /* seznam lidí mezi čarami (vnitřek okna x 66–677, y 156–728) */
         .lb-rows {
-            position: absolute; left: 66px; top: 157px; width: 606px; height: 568px; z-index: 900;
-            overflow-y: auto; overflow-x: hidden; padding: 6px 26px 84px 22px;
+            position: absolute; left: 66px; top: 157px; width: 611px; height: 570px; z-index: 900;
+            overflow-y: auto; overflow-x: hidden; padding: 8px 30px 86px 30px;
             touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
             -webkit-mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
                     mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
         }
-        /* jako ve hře: nic není zarovnané do sloupců, prvky jdou prostě za sebou */
-        .lb-row {
-            display: flex; align-items: center; gap: 13px; height: 48px; padding: 0 12px; border-radius: 12px; white-space: nowrap;
-        }
+        /* jako ve hře: prvky jdou za sebou, nejsou zarovnané do sloupců */
+        .lb-row { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 12px; border-radius: 12px; white-space: nowrap; }
         .lb-row.is-hit { background: #FFF3BF; box-shadow: inset 0 0 0 3px #FFCF33; animation: hitPulse 1.1s ease-out 2; }
         @keyframes hitPulse { 0% { background: #FFE27A; } 100% { background: #FFF3BF; } }
-        .lb-rank { font-size: 31px; line-height: 1.2; -webkit-text-stroke-width: 8px; padding: 4px 1px; flex: 0 0 auto; }
+        .lb-rank { font-size: 31px; line-height: 1.25; padding: 4px 1px; flex: 0 0 auto; }
         .lb-rank.top { color: #FFD21F; }
-        .lb-name { font-size: 26px; line-height: 1.25; -webkit-text-stroke-width: 7px; padding: 5px 3px; flex: 0 1 auto; min-width: 0; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
+        .lb-name { font-size: 26px; line-height: 1.3; padding: 5px 3px; flex: 0 1 auto; min-width: 0; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
         .lb-av { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #E4F1FF; box-shadow: 0 0 0 2.5px #232428; }
-        .lb-val { font-size: 26px; line-height: 1.25; color: #8AF5FF; -webkit-text-stroke-width: 7px; padding: 5px 3px; flex: 0 0 auto; }
-        .lb-msg { padding: 200px 20px 0; text-align: center; font-size: 21px; color: #A4A8B2; font-weight: 700 !important; white-space: normal; }
+        .lb-val { font-size: 26px; line-height: 1.3; color: #8AF5FF; padding: 5px 3px; flex: 0 0 auto; }
+        .lb-msg { padding: 200px 20px 0; text-align: center; font-size: 22px; color: #A4A8B2; white-space: normal; }
 
-        /* page select ze hry (page-select.png + šipky), přes spodek seznamu; do čísla jde psát */
-        .lb-pager { position: absolute; left: 255px; top: 660px; width: 227px; height: 56px; z-index: 950; }
+        /* page select ze hry (page-select.png 227×56 + šipky), na středu okna přes spodek seznamu */
+        .lb-pager { position: absolute; left: 258px; top: 662px; width: 227px; height: 56px; z-index: 950; }
         .lb-pager-bg { position: absolute; inset: 0; background: url("/images/page-select.png") no-repeat center / 100% 100%; pointer-events: none; }
         .lb-arrow {
             position: absolute; top: 6px; width: 31px; height: 45px; border: none; cursor: pointer; background: transparent no-repeat center / 100% 100%;
@@ -106,47 +134,45 @@
         .lb-arrow:disabled { opacity: 0.25; cursor: default; }
         .lb-page {
             position: absolute; left: 62px; top: 5px; width: 103px; height: 44px; border: none; outline: none; background: transparent; text-align: center;
-            font-size: 32px; line-height: 1; color: #FFFFFF; -webkit-text-stroke: 7px #2B2D33; paint-order: stroke fill;
-            font-weight: 800 !important; user-select: text; caret-color: #2B2D33;
+            font-size: 32px; line-height: 1; color: #FFFFFF; -webkit-text-stroke: 8px #2B2D33; paint-order: stroke fill;
+            user-select: text; caret-color: #2B2D33;
         }
-        .lb-of { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); font-size: 15px; color: #A4A8B2; font-weight: 700 !important; white-space: nowrap; }
 
-        /* hledání = bílé pole z návrhu (x 179–564, y 753–800), vpravo šedé "Search" */
-        .lb-search { position: absolute; left: 186px; top: 758px; width: 371px; height: 38px; z-index: 950; }
+        /* Rectangle 20: hledání 378×40, výplň #FCFEFF, obrys 4 px černý (vně), zaoblení 21; vpravo šedé "Search" */
+        .lb-search {
+            position: absolute; left: 179px; top: 753px; width: 386px; height: 48px; z-index: 950;
+            background: #FCFEFF; border: 4px solid #000000; border-radius: 25px;
+        }
         .lb-search input {
-            width: 100%; height: 100%; border: none; outline: none; background: transparent; border-radius: 19px;
-            padding: 0 16px 0 18px; font-size: 21px; color: #2B2D33; font-weight: 700 !important; user-select: text;
+            width: 100%; height: 100%; border: none; outline: none; background: transparent; border-radius: 21px;
+            padding: 0 18px; font-size: 22px; color: #2B2D33; user-select: text;
         }
         .lb-search-hint {
             position: absolute; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none;
-            font-size: 21px; color: #B4B8C2; font-weight: 600 !important;
+            font-size: 22px; color: #B4B8C2;
         }
         .lb-search.typing .lb-search-hint { display: none; }
 
         .lb-toast {
-            position: absolute; left: 369px; top: 166px; transform: translateX(-50%) translateY(-4px); z-index: 960;
-            padding: 6px 15px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 15px; font-weight: 700 !important;
+            position: absolute; left: 371.5px; top: 168px; transform: translateX(-50%) translateY(-4px); z-index: 960;
+            padding: 6px 15px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 16px;
             white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
         }
         .lb-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        /* přepínání žebříčků: šipky vedle okna */
+        /* přepínání žebříčků: šipky ze hry vedle okna, stejně daleko od rámu (40 px) na obou stranách */
         .lb-switch {
-            position: absolute; top: 400px; width: 56px; height: 82px; border: none; cursor: pointer; z-index: 990;
+            position: absolute; top: 403px; width: 56px; height: 82px; border: none; cursor: pointer; z-index: 990;
             background: transparent no-repeat center / 100% 100%; -webkit-tap-highlight-color: transparent;
             filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.2));
             transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
-        .lb-switch.prev { left: -40px; background-image: url("/images/sipka-leva.png"); }
-        .lb-switch.next { left: 726px; background-image: url("/images/sipka-prava.png"); }
+        .lb-switch.prev { left: -37px; background-image: url("/images/sipka-leva.png"); }
+        .lb-switch.next { left: 724px; background-image: url("/images/sipka-prava.png"); }
         .lb-switch:hover:not(:active) { transform: scale(1.1); }
         .lb-switch:active { transform: scale(0.9); }
         .lb-switch[hidden] { display: none; }
-        .lb-count {
-            position: absolute; left: 70px; width: 598px; top: 133px; text-align: center; pointer-events: none;
-            font-size: 14px; color: #A4A8B2; font-weight: 700 !important; white-space: nowrap;
-        }
 
         /* ---------- FEEDBACK / Privacy ---------- */
         .ps99-feedback-btn {
@@ -188,23 +214,26 @@
 
     <div class="app-scaler" id="appScaler">
         <div class="game-window">
-          <div class="lb-stage">
-            <img class="menu-bg" src="/images/leaderboards-bg.png" draggable="false" alt="">
+          <div class="lb-stage fo">
+            <div class="menu-bg"><div class="lb-pattern"></div></div>
+            <img class="lb-logo-ic" src="/images/hotbar/leaderboards.png" alt="" draggable="false">
+            <div class="lb-logo-tx">Leaderboards</div>
 
             <div class="lb-title" id="lbTitle">&nbsp;</div>
-            <div class="lb-count" id="lbCount"></div>
+            <div class="lb-line l1"></div>
             <div class="lb-rows" id="lbRows"><div class="lb-msg">Loading…</div></div>
+            <div class="lb-line l2"></div>
             <div class="lb-toast" id="lbToast"></div>
 
             <div class="lb-pager">
                 <div class="lb-pager-bg"></div>
-                <button class="lb-arrow prev" id="lbPrev" aria-label="Previous page"></button>
-                <input class="lb-page" id="lbPage" type="text" inputmode="numeric" value="1" aria-label="Page" autocomplete="off">
-                <button class="lb-arrow next" id="lbNext" aria-label="Next page"></button>
+                <button class="lb-arrow prev fo" id="lbPrev" aria-label="Previous page"></button>
+                <input class="lb-page fo" id="lbPage" type="text" inputmode="numeric" value="1" aria-label="Page" autocomplete="off">
+                <button class="lb-arrow next fo" id="lbNext" aria-label="Next page"></button>
             </div>
 
             <form class="lb-search" id="lbSearch" autocomplete="off">
-                <input id="lbSearchInput" type="text" spellcheck="false" maxlength="40" aria-label="Search a player (username or ID)">
+                <input class="fo" id="lbSearchInput" type="text" spellcheck="false" maxlength="40" aria-label="Search a player (username or ID)">
                 <span class="lb-search-hint">Search</span>
             </form>
 
@@ -297,17 +326,16 @@
             $("lbBoardPrev").hidden = $("lbBoardNext").hidden = !many;
             const i = cur ? boards.findIndex((x) => x.id === cur.id) : -1;
             if (many && i >= 0) {
-                $("lbBoardPrev").title = titleOf(boards[(i - 1 + boards.length) % boards.length].id);
-                $("lbBoardNext").title = titleOf(boards[(i + 1) % boards.length].id);
+                const pb = boards[(i - 1 + boards.length) % boards.length], nb = boards[(i + 1) % boards.length];
+                $("lbBoardPrev").title = titleOf(pb.id) + (pb.scoringEndsAt ? " – " + left(pb.scoringEndsAt) : "");
+                $("lbBoardNext").title = titleOf(nb.id) + (nb.scoringEndsAt ? " – " + left(nb.scoringEndsAt) : "");
             }
             renderCount();
         }
+        // pod název se nic nepíše (návrh ve Figmě tam nic nemá) – zbývající čas je v popisku názvu a šipek
         function renderCount() {
-            const i = cur ? boards.findIndex((x) => x.id === cur.id) : -1;
-            const parts = [];
-            if (boards.length > 1 && i >= 0) parts.push(`${i + 1} / ${boards.length}`);
-            if (cur && cur.scoringEndsAt) parts.push(left(cur.scoringEndsAt));
-            $("lbCount").textContent = parts.join("  ·  ");
+            const t = $("lbTitle");
+            if (cur) t.title = (cur.scoringEndsAt ? left(cur.scoringEndsAt) : "") + (t.dataset.upd ? "  ·  " + t.dataset.upd : "");
         }
         function step(d) {
             if (boards.length < 2 || !cur) return;
@@ -369,7 +397,7 @@
             if (page > pages() && total) { page = pages(); return loadPage(silent); }
             updatePager();
             syncUrl();
-            $("lbTitle").title = ago(d.updatedAt);
+            $("lbTitle").dataset.upd = ago(d.updatedAt); renderCount();
             const list = d.entries || [];
             if (!list.length) { rows.innerHTML = `<div class="lb-msg">Nobody on this page yet.</div>`; return; }
             rows.innerHTML = list.map((e) => `
