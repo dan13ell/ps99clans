@@ -41,19 +41,23 @@
         body { background-color: #89b3f9; display: flex; justify-content: center; align-items: center; }
 
         .app-scaler { position: relative; display: flex; justify-content: center; align-items: center; transform-origin: center center; }
-        .game-window { position: relative; display: inline-block; overflow: visible; }
-        .menu-bg { display: block; width: auto; height: auto; filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.35)); }
+        /* Okno je na výšku a je vyšší než na ostatních stránkách. Aby lišta i škálování stránky byly STEJNÉ
+           jako jinde, zmenší se jen samotné okno (.lb-stage, faktor --k) a .game-window má velikost jen rámu
+           (rám v obrázku: x 59–683, y 65–823) – logo pak vyčnívá nad okno stejně jako na ostatních stránkách. */
+        .game-window { --k: 0.78; position: relative; display: block; overflow: visible; width: calc(625px * var(--k)); height: calc(758px * var(--k)); }
+        .lb-stage { position: absolute; left: calc(-59px * var(--k)); top: calc(-65px * var(--k)); width: 684px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
+        .menu-bg { display: block; width: 684px; height: 823px; filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.35)); }
 
         /* okno = images/leaderboards-bg.png (684×823, logo je v obrázku; rám x 59–679, y 65–799) */
         .close-btn {
-            position: absolute; left: 623px; top: 35px; width: 72px; height: 73px;
+            position: absolute; left: 627px; top: 35px; width: 72px; height: 73px;
             background: url("/images/X.png") no-repeat center center; background-size: 100% 100%;
             cursor: pointer; z-index: 999;
             filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.35));
             transition: all 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
-        .close-btn:hover:not(:active) { left: 621px; top: 31px; width: 76px; height: 77px; }
-        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 626px; top: 36px; width: 66px; height: 67px; }
+        .close-btn:hover:not(:active) { left: 625px; top: 31px; width: 76px; height: 77px; }
+        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 630px; top: 36px; width: 66px; height: 67px; }
 
         .stroke {
             color: #FFFFFF; -webkit-text-stroke: 7px #232428; stroke-linejoin: round; -webkit-stroke-linejoin: round;
@@ -135,7 +139,7 @@
             transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
         }
         .lb-switch.prev { left: -40px; background-image: url("/images/sipka-leva.png"); }
-        .lb-switch.next { left: 702px; background-image: url("/images/sipka-prava.png"); }
+        .lb-switch.next { left: 706px; background-image: url("/images/sipka-prava.png"); }
         .lb-switch:hover:not(:active) { transform: scale(1.1); }
         .lb-switch:active { transform: scale(0.9); }
         .lb-switch[hidden] { display: none; }
@@ -184,6 +188,7 @@
 
     <div class="app-scaler" id="appScaler">
         <div class="game-window">
+          <div class="lb-stage">
             <img class="menu-bg" src="/images/leaderboards-bg.png" draggable="false" alt="">
 
             <div class="lb-title" id="lbTitle">&nbsp;</div>
@@ -207,6 +212,7 @@
             <button class="lb-switch next" id="lbBoardNext" aria-label="Next leaderboard" hidden></button>
 
             <a class="close-btn" href="/" aria-label="Close" draggable="false"></a>
+          </div>
         </div>
     </div>
 
@@ -471,10 +477,10 @@
             const scaler = document.getElementById("appScaler");
             if (!scaler) return;
             const winW = document.documentElement.clientWidth, winH = document.documentElement.clientHeight;
-            // okno je na výšku (684×823) + lišta pod ním
-            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 1070 ? `scale(${(winH / 1070).toFixed(4)})` : "none"; return; }
+            // stejné škálování jako ostatní stránky (okno samo je zmenšené přes --k), ať je lišta všude stejně velká
+            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 840 ? `scale(${(winH / 840).toFixed(4)})` : "none"; return; }
             document.body.classList.add("is-mobile");
-            scaler.style.transform = `scale(${Math.min(winW / 820, winH / 1080) * 0.96})`;
+            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 650) * 0.92})`;
         }
         window.autoFitScreen = autoFitScreen;
         window.addEventListener("resize", autoFitScreen);
