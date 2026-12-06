@@ -532,9 +532,9 @@
             else { document.body.classList.add("is-mobile"); sc = Math.min(winW / 1120, winH / 960) * 0.92; }
             scaler.style.transform = sc === 1 ? "none" : `scale(${sc.toFixed(4)})`;
             // Okno roste nahoru nad místo, kde mají okno ostatní stránky (570 px na středu). Zvětší se (max. 0.86)
-            // jen tolik, aby logo nahoře nevyjelo z obrazovky (8 px rezerva). 823 = logo + okno v px z Figmy.
+            // jen tolik, aby logo nahoře nevyjelo z obrazovky (22 px rezerva). 823 = logo + okno v px z Figmy.
             const above = (winH / sc - 570) / 2;
-            const k = Math.max(0.7, Math.min(0.86, (above + 570 - 8) / 823));
+            const k = Math.max(0.7, Math.min(0.86, (above + 570 - 22) / 823));
             const gw = document.querySelector(".game-window");
             if (gw) gw.style.setProperty("--k", k.toFixed(3));
         }
