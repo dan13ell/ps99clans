@@ -48,7 +48,7 @@
            škálování stránky a lišta jsou stejné jako jinde. .game-window = vnější
            rám okna (59,65 → 684,823), logo vyčnívá nad něj jako na ostatních stránkách.
            ===================================================================== */
-        .game-window { --k: 0.78; position: relative; display: block; overflow: visible; width: calc(625px * var(--k)); height: calc(758px * var(--k)); }
+        .game-window { --k: 0.86; position: relative; display: block; overflow: visible; width: calc(625px * var(--k)); height: calc(758px * var(--k)); }
         .lb-stage { position: absolute; left: calc(-59px * var(--k)); top: calc(-65px * var(--k)); width: 677px; height: 823px; transform: scale(var(--k)); transform-origin: 0 0; }
         .fo, .fo * { font-family: 'Fredoka One', 'Fredoka', sans-serif !important; font-weight: 400 !important; }
 
@@ -102,12 +102,19 @@
         .lb-line.l2 { top: 728px; }
 
         /* seznam lidí mezi čarami (vnitřek okna x 66–677, y 156–728) */
+        /* konec soutěže: vlastní řádek pod horní čárou, na středu okna */
+        .lb-ends {
+            position: absolute; left: 66px; width: 611px; top: 164px; height: 28px; text-align: center;
+            font-size: 21px; line-height: 28px; color: #9A9EA8; white-space: nowrap; pointer-events: none;
+        }
+        .lb-ends b { color: #FF8A1F; -webkit-text-stroke: 5px #2B2D33; paint-order: stroke fill; font-weight: 400; }
+        .lb-ends.soon b { color: #FF4D4D; }
+
+        /* seznam lidí: ostrý okraj (žádný přechod), 10 px od obou čar */
         .lb-rows {
-            position: absolute; left: 66px; top: 157px; width: 611px; height: 570px; z-index: 900;
-            overflow-y: auto; overflow-x: hidden; padding: 8px 30px 86px 30px;
+            position: absolute; left: 66px; top: 200px; width: 611px; height: 518px; z-index: 900;
+            overflow-y: auto; overflow-x: hidden; padding: 4px 30px 72px 30px;
             touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
-            -webkit-mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
-                    mask-image: linear-gradient(transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
         }
         /* jako ve hře: prvky jdou za sebou, nejsou zarovnané do sloupců */
         .lb-row { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 12px; border-radius: 12px; white-space: nowrap; }
@@ -121,7 +128,7 @@
         .lb-msg { padding: 200px 20px 0; text-align: center; font-size: 22px; color: #A4A8B2; white-space: normal; }
 
         /* page select ze hry (page-select.png 227×56 + šipky), na středu okna přes spodek seznamu */
-        .lb-pager { position: absolute; left: 258px; top: 662px; width: 227px; height: 56px; z-index: 950; }
+        .lb-pager { position: absolute; left: 258px; top: 654px; width: 227px; height: 56px; z-index: 950; }
         .lb-pager-bg { position: absolute; inset: 0; background: url("/images/page-select.png") no-repeat center / 100% 100%; pointer-events: none; }
         .lb-arrow {
             position: absolute; top: 6px; width: 31px; height: 45px; border: none; cursor: pointer; background: transparent no-repeat center / 100% 100%;
@@ -145,7 +152,7 @@
         }
         .lb-search input {
             width: 100%; height: 100%; border: none; outline: none; background: transparent; border-radius: 21px;
-            padding: 0 18px; font-size: 22px; color: #2B2D33; user-select: text;
+            padding: 0 20px; font-size: 22px; color: #2B2D33; user-select: text; text-align: right;
         }
         .lb-search-hint {
             position: absolute; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none;
@@ -154,7 +161,7 @@
         .lb-search.typing .lb-search-hint { display: none; }
 
         .lb-toast {
-            position: absolute; left: 371.5px; top: 168px; transform: translateX(-50%) translateY(-4px); z-index: 960;
+            position: absolute; left: 371.5px; top: 206px; transform: translateX(-50%) translateY(-4px); z-index: 960;
             padding: 6px 15px; border-radius: 10px; background: #2B2D33; color: #FFFFFF; font-size: 16px;
             white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
@@ -221,6 +228,7 @@
 
             <div class="lb-title" id="lbTitle">&nbsp;</div>
             <div class="lb-line l1"></div>
+            <div class="lb-ends" id="lbEnds"></div>
             <div class="lb-rows" id="lbRows"><div class="lb-msg">Loading…</div></div>
             <div class="lb-line l2"></div>
             <div class="lb-toast" id="lbToast"></div>
@@ -333,7 +341,18 @@
             renderCount();
         }
         // pod název se nic nepíše (návrh ve Figmě tam nic nemá) – zbývající čas je v popisku názvu a šipek
+        function renderEnds() {
+            const el = $("lbEnds");
+            if (!cur || !cur.scoringEndsAt) { el.textContent = ""; return; }
+            const s = Math.max(0, Math.floor(cur.scoringEndsAt - Date.now() / 1000));
+            const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+            const txt = s <= 0 ? "Ending…" : (d ? `${d}d ` : "") + `${h}h ${m}m ${sec}s`;
+            el.innerHTML = `Ends in <b>${txt}</b>`;
+            el.classList.toggle("soon", s < 86400);
+        }
+        setInterval(() => { if (!document.hidden) renderEnds(); }, 1000);
         function renderCount() {
+            renderEnds();
             const t = $("lbTitle");
             if (cur) t.title = (cur.scoringEndsAt ? left(cur.scoringEndsAt) : "") + (t.dataset.upd ? "  ·  " + t.dataset.upd : "");
         }
@@ -505,10 +524,16 @@
             const scaler = document.getElementById("appScaler");
             if (!scaler) return;
             const winW = document.documentElement.clientWidth, winH = document.documentElement.clientHeight;
-            // stejné škálování jako ostatní stránky (okno samo je zmenšené přes --k), ať je lišta všude stejně velká
-            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 840 ? `scale(${(winH / 840).toFixed(4)})` : "none"; return; }
-            document.body.classList.add("is-mobile");
-            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 960) * 0.92})`;
+            // stejné škálování stránky jako všechny ostatní stránky (lišta je pak všude stejně velká)
+            let sc;
+            if (winW >= 1150) { document.body.classList.remove("is-mobile"); sc = winH < 840 ? winH / 840 : 1; }
+            else { document.body.classList.add("is-mobile"); sc = Math.min(winW / 1120, winH / 960) * 0.92; }
+            scaler.style.transform = sc === 1 ? "none" : `scale(${sc.toFixed(4)})`;
+            // Okno je na výšku – zvětší se (max. 0.86), jen když je pod ním dost místa na lištu.
+            // 645 px = logo + okno ostatních stránek, 823 px = logo + okno tady (v px z Figmy), 840 = výška návrhu stránky.
+            const k = Math.max(0.78, Math.min(0.86, (winH / sc - 840 + 645) / 823));
+            const gw = document.querySelector(".game-window");
+            if (gw) gw.style.setProperty("--k", k.toFixed(3));
         }
         window.autoFitScreen = autoFitScreen;
         window.addEventListener("resize", autoFitScreen);
