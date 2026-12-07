@@ -96,12 +96,10 @@
         var w = window.innerWidth, h = window.innerHeight;
         if (!force && w === lastW && root.style.getPropertyValue("--sc-vh")) return;
         lastW = w;
-        // stejné měřítko jako autoFitScreen() na stránkách (okno 1120 x 960, 92 %)
-        var sc = w >= 1150 ? Math.min(1, h / 840) : Math.min(w / 1120, h / 960) * 0.92;
-        // na mobilu na výšku je okno malé -> první obrazovka jen tak vysoká, aby se okno i lišta vešly,
-        // a text začíná hned pod ním (žádná prázdná modrá plocha)
-        var need = Math.round(960 * sc + 70);
-        root.style.setProperty("--sc-vh", Math.min(h, Math.max(need, 300)) + "px");
+        // První obrazovka = celá výška okna prohlížeče, stejně jako na stránkách bez textů pod oknem
+        // (body 100dvh). Hlavní okno i lišta tak jsou na všech stránkách na stejném místě a text
+        // začíná až pod první obrazovkou (dolů ukazuje tlačítko „Guide & FAQ ↓“).
+        root.style.setProperty("--sc-vh", Math.max(h, 300) + "px");
     }
     if (root.classList.contains("sc-page")) {
         setStage();

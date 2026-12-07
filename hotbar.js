@@ -10,7 +10,7 @@
   const BUTTONS = [
     // activeOn – na kterých stránkách je tlačítko "aktivní" (zvětšené, klik nic nedělá)
     { id: "clans",   label: "Clans",   icon: "/images/hotbar/clans.png",  href: "/",
-      activeOn: (p) => !p.startsWith("/compare/") && !p.startsWith("/live-placement/") && !p.startsWith("/overlays/") && !p.startsWith("/programs/") && !p.startsWith("/leaderboards/") }, // všechny stránky klanů
+      activeOn: (p) => !p.startsWith("/compare/") && !p.startsWith("/live-placement/") && !p.startsWith("/overlays/") && !p.startsWith("/programs/") && !p.startsWith("/leaderboards/") && !p.startsWith("/news/") }, // všechny stránky klanů
     { id: "compare", label: "Compare", icon: "/images/hotbar/compare.png", href: "/compare/",
       activeOn: (p) => p.startsWith("/compare/") },
     { id: "live",    label: "Live Placement", icon: "/images/hotbar/star.png", href: "/live-placement/",
@@ -21,6 +21,8 @@
       activeOn: (p) => p.startsWith("/overlays/") },
     { id: "programs", label: "Useful Programs", icon: "/images/hotbar/programs.png", href: "/programs/",
       activeOn: (p) => p.startsWith("/programs/") },
+    { id: "news",    label: "News", icon: "/images/hotbar/news.png", badge: "NEW", href: "/news/",
+      activeOn: (p) => p.startsWith("/news/") },
     // { id: "discord", label: "Discord", icon: "/images/hotbar/discord.png", badge: "NEW", href: "https://discord.gg/...", newTab: true },
   ];
   // ====================================================

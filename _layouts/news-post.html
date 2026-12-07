@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="sc-doc">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5T889PLGJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-M5T889PLGJ');
+    </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% capture nw_title %}{% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }} | PS99 Clans News{% endif %}{% endcapture %}
+    {% capture nw_desc %}{{ page.description | default: site.description | strip_html | strip_newlines }}{% endcapture %}
+    {% capture nw_img %}https://ps99clans.site{{ page.cover | default: '/images/news/news-cover.jpg' }}{% endcapture %}
+    <title>{{ nw_title | strip | escape }}</title>
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Roboto:wght@700&display=swap" rel="stylesheet">
+    <meta name="description" content="{{ nw_desc | strip | escape }}">
+    <link rel="canonical" href="https://ps99clans.site{{ page.url }}">
+    <meta property="og:url" content="https://ps99clans.site{{ page.url }}">
+    <meta property="og:type" content="{% if page.layout == 'news-post' %}article{% else %}website{% endif %}">
+    <meta property="og:site_name" content="PS99 Clans">
+    <meta property="og:title" content="{{ page.title | escape }}">
+    <meta property="og:description" content="{{ nw_desc | strip | escape }}">
+    <meta property="og:image" content="{{ nw_img | strip }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#89B3F9">
+    <link rel="stylesheet" href="/site.css?v=7">
+    <link rel="stylesheet" href="/news.css?v=1">
+    <link rel="alternate" type="application/rss+xml" title="PS99 Clans News" href="https://ps99clans.site/news/feed.xml">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ nw_desc | strip | jsonify }},"image":{{ nw_img | strip | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{% if page.updated %}{{ page.updated | date_to_xmlschema }}{% else %}{{ page.date | date_to_xmlschema }}{% endif %}","inLanguage":"en","mainEntityOfPage":"https://ps99clans.site{{ page.url }}","author":{"@type":"Person","name":{{ page.author | default: site.news_author | jsonify }},"url":"https://ps99clans.site/about/"},"publisher":{"@type":"Organization","name":"PS99 Clans","url":"https://ps99clans.site/","logo":{"@type":"ImageObject","url":"https://ps99clans.site/images/favicon.png"}}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ps99clans.site/"},{"@type":"ListItem","position":2,"name":"News","item":"https://ps99clans.site/news/"},{"@type":"ListItem","position":3,"name":{{ page.title | jsonify }},"item":"https://ps99clans.site{{ page.url }}"}]}</script>
+</head>
+<body>
+<header class="sc-top">
+  <div class="sc-top-in">
+    <a class="sc-logo" href="/" aria-label="PS99 Clans home"><img src="/images/clans-logo.png" alt="PS99 Clans" width="135" height="50"></a>
+    <nav class="sc-nav" aria-label="Main"><a href="/">Clans</a><a href="/topclans/">Top Clans</a><a href="/leagues/">Leagues</a><a href="/people/">Players</a><a href="/compare/">Compare</a><a href="/overlays/">OBS Overlays</a><a href="/leaderboards/">Leaderboards</a><a href="/guides/">Guides</a><a href="/news/" class="on">News</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main class="sc">
+<div class="sc-article">
+<div class="sc-crumbs"><a href="/">Home</a> › <a href="/news/">News</a> › {{ page.title | escape }}</div>
+{% assign topic = page.category | default: 'Updates' %}
+{% assign author = page.author | default: site.news_author %}
+{% assign words = content | strip_html | number_of_words %}{% assign mins = words | plus: 199 | divided_by: 200 %}{% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+<article class="sc-card nw-post nw-c-{{ topic | slugify }}">
+  <a class="nw-cat" href="/news/?topic={{ topic | slugify }}">{{ topic | escape }}</a>
+  <h1>{{ page.title | escape }}</h1>
+  <div class="sc-meta">
+    <span class="sc-chip"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time></span>
+    {% if page.updated %}<span class="sc-chip">Updated {{ page.updated | date: "%b %-d, %Y" }}</span>{% endif %}
+    <span class="sc-chip">{{ mins }} min read</span>
+    <span class="sc-chip">By&nbsp;<a href="/about/">{{ author | escape }}</a></span>
+  </div>
+  {% if page.description %}<p class="nw-dek">{{ page.description | escape }}</p>{% endif %}
+  {% if page.cover %}<figure class="nw-hero-img"><img src="{{ page.cover }}" alt="{{ page.cover_alt | default: page.title | escape }}" width="1200" height="630"></figure>{% endif %}
+  <div class="nw-content">
+{{ content }}
+  </div>
+  <div class="nw-share">
+    <b>Share this post:</b>
+    <button class="nw-btn" type="button" data-nw-copy>Copy link</button>
+    <button class="nw-btn" type="button" data-nw-share hidden>Share…</button>
+    <a class="nw-btn" href="/contact/">Suggest a topic</a>
+  </div>
+  <div class="nw-author">
+    <img src="/images/favicon.png" alt="" width="64" height="64" loading="lazy">
+    <div>
+      <b>{{ author | escape }}</b>
+      <p>Runs PS99 Clans and plays Pet Simulator 99. Writes about clan battles, new features on the site and how to get the most out of the stats. <a href="/about/">More about the site</a>.</p>
+    </div>
+  </div>
+</article>
+{% if page.previous or page.next %}
+<nav class="nw-pn" aria-label="More posts">
+  {% if page.previous %}<a class="prev" href="{{ page.previous.url }}"><small>← Older</small><span>{{ page.previous.title | escape }}</span></a>{% endif %}
+  {% if page.next %}<a class="next" href="{{ page.next.url }}"><small>Newer →</small><span>{{ page.next.title | escape }}</span></a>{% endif %}
+</nav>
+{% endif %}
+{% assign shown = 0 %}
+{% capture related %}{% for post in site.posts %}{% if post.url != page.url and shown < 3 %}{% assign pt = post.category | default: 'Updates' %}{% if pt == topic %}{% assign shown = shown | plus: 1 %}{% include news-card.html post=post small=true %}{% endif %}{% endif %}{% endfor %}{% for post in site.posts %}{% if post.url != page.url and shown < 3 %}{% assign pt = post.category | default: 'Updates' %}{% if pt != topic %}{% assign shown = shown | plus: 1 %}{% include news-card.html post=post small=true %}{% endif %}{% endif %}{% endfor %}{% endcapture %}
+{% if shown > 0 %}
+<section class="nw-related" aria-label="Keep reading">
+  <h2>Keep reading</h2>
+  <div class="nw-grid">{{ related }}</div>
+</section>
+{% endif %}
+</div>
+</main>
+<footer class="sc-foot">
+  <div class="sc-foot-in">
+    <div class="sc-foot-top">
+      <div class="sc-foot-brand">
+        <a href="/" aria-label="PS99 Clans home"><img src="/images/clans-logo.png" alt="PS99 Clans" width="145" height="54" loading="lazy"></a>
+        <p>Free live clan leaderboards, player rankings and stream tools for Pet Simulator 99 – built and maintained by a PS99 player for the PS99 community.</p>
+      </div>
+      <div>
+        <h4>Leaderboards</h4>
+        <ul>
+          <li><a href="/">Clans home</a></li>
+          <li><a href="/topclans/">Top 1000 clans</a></li>
+          <li><a href="/leagues/">Leagues</a></li>
+          <li><a href="/people/">Top players</a></li>
+          <li><a href="/live-placement/">Live top 500</a></li>
+          <li><a href="/leaderboards/">Game leaderboards</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Tools &amp; guides</h4>
+        <ul>
+          <li><a href="/compare/">Compare two clans</a></li>
+          <li><a href="/overlays/">OBS overlays</a></li>
+          <li><a href="/programs/">Useful programs</a></li>
+          <li><a href="/news/">News &amp; updates</a></li>
+          <li><a href="/guides/">All guides</a></li>
+          <li><a href="/guides/clan-battles/">Clan battles explained</a></li>
+          <li><a href="/guides/find-a-clan/">How to find a clan</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/changelog/">What's new</a></li>
+          <li><a href="/privacy/">Privacy policy</a></li>
+          <li><a href="/terms/">Terms of use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sc-foot-bottom">
+      <span>© <span data-sc-year>2026</span> PS99 Clans · Independent fan project. Not affiliated with, endorsed or sponsored by Roblox Corporation or BIG Games.</span>
+      <span>Game data: official PS99 public API · Avatars: Roblox</span>
+    </div>
+  </div>
+</footer>
+<script src="/site.js?v=4"></script>
+<script src="/news.js?v=1"></script>
+</body>
+</html>

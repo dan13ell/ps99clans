@@ -10,6 +10,8 @@ Spuštění (z kořene repozitáře):   python3 _tools/build.py
   dalším spuštění přepíše, zbytek stránky zůstává.
 - Textové stránky (guides, about, privacy, ...) se generují celé z _content/.
 - Vytvoří sitemap.xml.
+- Vygeneruje šablony sekce News pro Jekyll (_layouts/news-*.html, _includes/news-card.html).
+  Samotné příspěvky jsou v _posts/ a stránku z nich sestaví GitHub Pages (Jekyll) při nasazení.
 
 Složky začínající podtržítkem GitHub Pages (Jekyll) nepublikuje.
 """
@@ -23,12 +25,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://ps99clans.site"
 GA = "G-M5T889PLGJ"
 CSS_V = "7"
-JS_V = "3"
+JS_V = "4"
 TODAY = datetime.date.today().isoformat()
 
 # False = pod hlavním oknem nic není (žádné texty, FAQ, guides, patička), stránka končí lištou.
 # True  = vrátí obsah z _content/ a textové stránky (guides, about, contact, ...).
-CONTENT = False
+CONTENT = True
 
 # ---------------------------------------------------------------- stránky s oknem
 # ads: "static" = reklamní skript hned, "defer" = až po načtení dat (site.js), "none"
@@ -106,7 +108,9 @@ NAV = [
     ("people", "/people/", "Players"),
     ("compare", "/compare/", "Compare"),
     ("overlays", "/overlays/", "OBS Overlays"),
+    ("leaderboards", "/leaderboards/", "Leaderboards"),
     ("guides", "/guides/", "Guides"),
+    ("news", "/news/", "News"),
     ("about", "/about/", "About"),
 ]
 
@@ -209,6 +213,7 @@ def footer():
           <li><a href="/leagues/">Leagues</a></li>
           <li><a href="/people/">Top players</a></li>
           <li><a href="/live-placement/">Live top 500</a></li>
+          <li><a href="/leaderboards/">Game leaderboards</a></li>
         </ul>
       </div>
       <div>
@@ -216,6 +221,8 @@ def footer():
         <ul>
           <li><a href="/compare/">Compare two clans</a></li>
           <li><a href="/overlays/">OBS overlays</a></li>
+          <li><a href="/programs/">Useful programs</a></li>
+          <li><a href="/news/">News &amp; updates</a></li>
           <li><a href="/guides/">All guides</a></li>
           <li><a href="/guides/clan-battles/">Clan battles explained</a></li>
           <li><a href="/guides/find-a-clan/">How to find a clan</a></li>
@@ -448,10 +455,200 @@ def build_doc(d):
     write(d["out"], "\n".join(head))
 
 
+# ---------------------------------------------------------------- sekce News (Jekyll)
+# Šablony se generují odsud, aby měly stejnou hlavičku, horní lištu a patičku jako ostatní
+# textové stránky. V šablonách je Liquid ({{ }}, {% %}) – ten zpracuje až Jekyll na GitHubu.
+NEWS_CSS_V = "1"
+NEWS_JS_V = "1"
+
+
+def news_head(seo_ld):
+    """Společný začátek stránky News. seo_ld = Liquid/JSON-LD navíc pro danou šablonu."""
+    return "\n".join([
+        "<!DOCTYPE html>",
+        '<html lang="en" class="sc-doc">',
+        "<head>",
+        "    " + ga_tag(),
+        '    <meta charset="utf-8">',
+        '    <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+        "    {% capture nw_title %}{% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }} | PS99 Clans News{% endif %}{% endcapture %}",
+        "    {% capture nw_desc %}{{ page.description | default: site.description | strip_html | strip_newlines }}{% endcapture %}",
+        "    {% capture nw_img %}" + SITE + "{{ page.cover | default: '/images/news/news-cover.jpg' }}{% endcapture %}",
+        "    <title>{{ nw_title | strip | escape }}</title>",
+        '    <link rel="icon" href="/images/favicon.png" type="image/png">',
+        '    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+        '    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Roboto:wght@700&display=swap" rel="stylesheet">',
+        '    <meta name="description" content="{{ nw_desc | strip | escape }}">',
+        '    <link rel="canonical" href="' + SITE + '{{ page.url }}">',
+        '    <meta property="og:url" content="' + SITE + '{{ page.url }}">',
+        '    <meta property="og:type" content="{% if page.layout == \'news-post\' %}article{% else %}website{% endif %}">',
+        '    <meta property="og:site_name" content="PS99 Clans">',
+        '    <meta property="og:title" content="{{ page.title | escape }}">',
+        '    <meta property="og:description" content="{{ nw_desc | strip | escape }}">',
+        '    <meta property="og:image" content="{{ nw_img | strip }}">',
+        '    <meta property="og:image:width" content="1200">',
+        '    <meta property="og:image:height" content="630">',
+        '    <meta name="twitter:card" content="summary_large_image">',
+        '    <meta name="theme-color" content="#89B3F9">',
+        f'    <link rel="stylesheet" href="/site.css?v={CSS_V}">',
+        f'    <link rel="stylesheet" href="/news.css?v={NEWS_CSS_V}">',
+        '    <link rel="alternate" type="application/rss+xml" title="PS99 Clans News" href="' + SITE + '/news/feed.xml">',
+        "    " + seo_ld,
+        "</head>",
+        "<body>",
+        topbar("news"),
+    ])
+
+
+def news_foot():
+    return "\n".join([
+        footer(),
+        f'<script src="/site.js?v={JS_V}"></script>',
+        f'<script src="/news.js?v={NEWS_JS_V}"></script>',
+        "</body>",
+        "</html>",
+        "",
+    ])
+
+
+NEWS_CARD = """{% assign p = include.post %}{% assign topic = p.category | default: 'Updates' %}
+<a class="nw-card nw-c-{{ topic | slugify }}{% if include.featured %} nw-featured{% endif %}" href="{{ p.url }}" data-topic="{{ topic | slugify }}">
+  <span class="nw-cover"><img src="{{ p.cover | default: '/images/news/news-cover.jpg' }}" alt="{{ p.cover_alt | default: p.title | escape }}" width="1200" height="630" loading="{% if include.featured %}eager{% else %}lazy{% endif %}"></span>
+  <span class="nw-body">
+    <span class="nw-cat">{{ topic | escape }}</span>
+    {% if include.small %}<h3>{{ p.title | escape }}</h3>{% else %}<h2>{{ p.title | escape }}</h2>{% endif %}
+    <p>{{ p.description | default: p.excerpt | strip_html | strip_newlines | truncatewords: 45 | escape }}</p>
+    {% assign words = p.content | strip_html | number_of_words %}{% assign mins = words | plus: 199 | divided_by: 200 %}{% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+    <span class="nw-when"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%b %-d, %Y" }}</time> · {{ mins }} min read</span>
+  </span>
+</a>
+"""
+
+NEWS_POST_LD = (
+    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting",'
+    '"headline":{{ page.title | jsonify }},'
+    '"description":{{ nw_desc | strip | jsonify }},'
+    '"image":{{ nw_img | strip | jsonify }},'
+    '"datePublished":"{{ page.date | date_to_xmlschema }}",'
+    '"dateModified":"{% if page.updated %}{{ page.updated | date_to_xmlschema }}{% else %}{{ page.date | date_to_xmlschema }}{% endif %}",'
+    '"inLanguage":"en","mainEntityOfPage":"' + SITE + '{{ page.url }}",'
+    '"author":{"@type":"Person","name":{{ page.author | default: site.news_author | jsonify }},"url":"' + SITE + '/about/"},'
+    '"publisher":{"@type":"Organization","name":"PS99 Clans","url":"' + SITE + '/","logo":{"@type":"ImageObject","url":"' + SITE + '/images/favicon.png"}}}</script>\n'
+    '    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
+    '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE + '/"},'
+    '{"@type":"ListItem","position":2,"name":"News","item":"' + SITE + '/news/"},'
+    '{"@type":"ListItem","position":3,"name":{{ page.title | jsonify }},"item":"' + SITE + '{{ page.url }}"}]}</script>'
+)
+
+NEWS_POST_BODY = """<main class="sc">
+<div class="sc-article">
+<div class="sc-crumbs"><a href="/">Home</a> › <a href="/news/">News</a> › {{ page.title | escape }}</div>
+{% assign topic = page.category | default: 'Updates' %}
+{% assign author = page.author | default: site.news_author %}
+{% assign words = content | strip_html | number_of_words %}{% assign mins = words | plus: 199 | divided_by: 200 %}{% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+<article class="sc-card nw-post nw-c-{{ topic | slugify }}">
+  <a class="nw-cat" href="/news/?topic={{ topic | slugify }}">{{ topic | escape }}</a>
+  <h1>{{ page.title | escape }}</h1>
+  <div class="sc-meta">
+    <span class="sc-chip"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time></span>
+    {% if page.updated %}<span class="sc-chip">Updated {{ page.updated | date: "%b %-d, %Y" }}</span>{% endif %}
+    <span class="sc-chip">{{ mins }} min read</span>
+    <span class="sc-chip">By&nbsp;<a href="/about/">{{ author | escape }}</a></span>
+  </div>
+  {% if page.description %}<p class="nw-dek">{{ page.description | escape }}</p>{% endif %}
+  {% if page.cover %}<figure class="nw-hero-img"><img src="{{ page.cover }}" alt="{{ page.cover_alt | default: page.title | escape }}" width="1200" height="630"></figure>{% endif %}
+  <div class="nw-content">
+{{ content }}
+  </div>
+  <div class="nw-share">
+    <b>Share this post:</b>
+    <button class="nw-btn" type="button" data-nw-copy>Copy link</button>
+    <button class="nw-btn" type="button" data-nw-share hidden>Share…</button>
+    <a class="nw-btn" href="/contact/">Suggest a topic</a>
+  </div>
+  <div class="nw-author">
+    <img src="/images/favicon.png" alt="" width="64" height="64" loading="lazy">
+    <div>
+      <b>{{ author | escape }}</b>
+      <p>Runs PS99 Clans and plays Pet Simulator 99. Writes about clan battles, new features on the site and how to get the most out of the stats. <a href="/about/">More about the site</a>.</p>
+    </div>
+  </div>
+</article>
+{% if page.previous or page.next %}
+<nav class="nw-pn" aria-label="More posts">
+  {% if page.previous %}<a class="prev" href="{{ page.previous.url }}"><small>← Older</small><span>{{ page.previous.title | escape }}</span></a>{% endif %}
+  {% if page.next %}<a class="next" href="{{ page.next.url }}"><small>Newer →</small><span>{{ page.next.title | escape }}</span></a>{% endif %}
+</nav>
+{% endif %}
+{% assign shown = 0 %}
+{% capture related %}{% for post in site.posts %}{% if post.url != page.url and shown < 3 %}{% assign pt = post.category | default: 'Updates' %}{% if pt == topic %}{% assign shown = shown | plus: 1 %}{% include news-card.html post=post small=true %}{% endif %}{% endif %}{% endfor %}{% for post in site.posts %}{% if post.url != page.url and shown < 3 %}{% assign pt = post.category | default: 'Updates' %}{% if pt != topic %}{% assign shown = shown | plus: 1 %}{% include news-card.html post=post small=true %}{% endif %}{% endif %}{% endfor %}{% endcapture %}
+{% if shown > 0 %}
+<section class="nw-related" aria-label="Keep reading">
+  <h2>Keep reading</h2>
+  <div class="nw-grid">{{ related }}</div>
+</section>
+{% endif %}
+</div>
+</main>"""
+
+NEWS_HOME_LD = (
+    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"PS99 Clans News",'
+    '"url":"' + SITE + '/news/","description":{{ nw_desc | strip | jsonify }},"inLanguage":"en",'
+    '"publisher":{"@type":"Organization","name":"PS99 Clans","url":"' + SITE + '/"},'
+    '"blogPost":[{% for post in site.posts limit:20 %}{"@type":"BlogPosting","headline":{{ post.title | jsonify }},'
+    '"url":"' + SITE + '{{ post.url }}","datePublished":"{{ post.date | date_to_xmlschema }}"}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>'
+)
+
+NEWS_HOME_BODY = """<main class="sc">
+<div class="nw">
+<div class="sc-crumbs"><a href="/">Home</a> › News</div>
+<section class="sc-card nw-hero">
+  <span class="sc-kicker">PS99 Clans News</span>
+  <h1>{{ page.heading | default: page.title }}</h1>
+  <p class="sc-lead">{{ page.lead }}</p>
+  <div class="nw-live"><span class="sc-chip" hidden><i></i><span data-sc-battle></span></span></div>
+</section>
+{% assign topics = "" | split: "" %}{% for post in site.posts %}{% assign t = post.category | default: 'Updates' %}{% assign topics = topics | push: t %}{% endfor %}{% assign topics = topics | uniq %}
+<div class="nw-filters" aria-label="Filter posts by topic">
+  <button type="button" class="on" data-topic="all">All posts <span>{{ site.posts | size }}</span></button>
+  {% for t in topics %}{% assign n = 0 %}{% for post in site.posts %}{% assign pt = post.category | default: 'Updates' %}{% if pt == t %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}<button type="button" data-topic="{{ t | slugify }}">{{ t | escape }} <span>{{ n }}</span></button>
+  {% endfor %}
+</div>
+<div class="nw-grid" id="nwGrid">
+{% for post in site.posts %}{% include news-card.html post=post featured=forloop.first %}{% endfor %}
+</div>
+<p class="nw-empty" hidden>No posts in this topic yet.</p>
+<div class="nw-side">
+  <section class="sc-card">
+    <h2>Top 5 clans right now</h2>
+    <p>Live from the official game API. Click a clan to open its profile.</p>
+    <div hidden><ol class="sc-rank-list" data-sc-top="5"></ol></div>
+    <a class="sc-go" href="/topclans/">See the full top 1000 →</a>
+  </section>
+  <section class="sc-card">
+    <h2>Follow PS99 Clans</h2>
+    <ul>
+      <li>New posts appear here first. Subscribe in any feed reader: <a class="nw-rss" href="/news/feed.xml"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="#E0731A"/><path d="M1.5 6.5a8 8 0 0 1 8 8M1.5 1.5a13 13 0 0 1 13 13" fill="none" stroke="#E0731A" stroke-width="2.4" stroke-linecap="round"/></svg>RSS feed</a></li>
+      <li>New to clan battles? Start with the <a href="/guides/clan-battles/">clan battles guide</a>.</li>
+      <li>Something wrong or missing? <a href="/contact/">Tell us</a> – every message is read.</li>
+    </ul>
+  </section>
+</div>
+</div>
+</main>"""
+
+
+def build_news_templates():
+    write("_includes/news-card.html", NEWS_CARD)
+    write("_layouts/news-post.html", news_head(NEWS_POST_LD) + "\n" + NEWS_POST_BODY + "\n" + news_foot())
+    write("_layouts/news-home.html", news_head(NEWS_HOME_LD) + "\n" + NEWS_HOME_BODY + "\n" + news_foot())
+
+
 def sitemap():
     urls = [p["url"] for p in APP if p["url"]] + [p["url"] for p in HEAD_ONLY if p["url"] and not p["robots"]]
     urls += [d["url"] for d in DOCS if d["url"]] if CONTENT else ["/about/", "/privacy/"]
-    pr = {"/": "1.0", "/topclans/": "0.9", "/people/": "0.9", "/leagues/": "0.8", "/guides/": "0.8"}
+    urls.append("/news/")
+    pr = {"/": "1.0", "/topclans/": "0.9", "/people/": "0.9", "/leagues/": "0.8", "/guides/": "0.8", "/news/": "0.8"}
     rows = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr.get(u, '0.6')}</priority></url>\n" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n')
 
@@ -464,5 +661,6 @@ if __name__ == "__main__":
     if CONTENT:
         for d in DOCS:
             build_doc(d)
+    build_news_templates()
     sitemap()
-    print("ok:", len(APP), "app pages,", len(DOCS), "doc pages")
+    print("ok:", len(APP), "app pages,", len(DOCS), "doc pages, news templates")

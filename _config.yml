@@ -1,0 +1,26 @@
+# PS99 Clans – nastavení pro GitHub Pages (Jekyll).
+# Týká se jen sekce News: příspěvky v _posts/ se sestaví na /news/<nazev>/.
+# Ostatní stránky webu jsou obyčejné HTML soubory a Jekyll je jen zkopíruje beze změny.
+
+title: PS99 Clans
+description: "News, guides and updates about Pet Simulator 99 clan battles and the PS99 Clans tools."
+url: "https://ps99clans.site"
+timezone: Europe/Prague
+
+# Jméno autora, které se ukáže u příspěvků (jde změnit i u jednotlivého příspěvku: author: ...)
+news_author: "dan13ell"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+
+# Každý příspěvek v _posts/ dostane šablonu News a adresu /news/<nazev-souboru-bez-data>/
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: news-post
+      permalink: /news/:title/

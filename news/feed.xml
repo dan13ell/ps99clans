@@ -1,0 +1,25 @@
+---
+layout: null
+permalink: /news/feed.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>PS99 Clans News</title>
+  <link>https://ps99clans.site/news/</link>
+  <atom:link href="https://ps99clans.site/news/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Pet Simulator 99 clan battle news, guides and updates from PS99 Clans.</description>
+  <language>en</language>
+  <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
+  {% for post in site.posts limit:20 %}
+  <item>
+    <title>{{ post.title | xml_escape }}</title>
+    <link>https://ps99clans.site{{ post.url }}</link>
+    <guid isPermaLink="true">https://ps99clans.site{{ post.url }}</guid>
+    <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
+    <category>{{ post.category | default: "Updates" | xml_escape }}</category>
+    <description>{{ post.description | default: post.excerpt | strip_html | strip_newlines | xml_escape }}</description>
+  </item>
+  {% endfor %}
+</channel>
+</rss>

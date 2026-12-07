@@ -3,3 +3,4 @@ Allow: /
 Disallow: /overlay/
 
 Sitemap: https://ps99clans.site/sitemap.xml
+Sitemap: https://ps99clans.site/news/sitemap.xml

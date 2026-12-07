@@ -1,0 +1,11 @@
+{% assign p = include.post %}{% assign topic = p.category | default: 'Updates' %}
+<a class="nw-card nw-c-{{ topic | slugify }}{% if include.featured %} nw-featured{% endif %}" href="{{ p.url }}" data-topic="{{ topic | slugify }}">
+  <span class="nw-cover"><img src="{{ p.cover | default: '/images/news/news-cover.jpg' }}" alt="{{ p.cover_alt | default: p.title | escape }}" width="1200" height="630" loading="{% if include.featured %}eager{% else %}lazy{% endif %}"></span>
+  <span class="nw-body">
+    <span class="nw-cat">{{ topic | escape }}</span>
+    {% if include.small %}<h3>{{ p.title | escape }}</h3>{% else %}<h2>{{ p.title | escape }}</h2>{% endif %}
+    <p>{{ p.description | default: p.excerpt | strip_html | strip_newlines | truncatewords: 45 | escape }}</p>
+    {% assign words = p.content | strip_html | number_of_words %}{% assign mins = words | plus: 199 | divided_by: 200 %}{% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+    <span class="nw-when"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%b %-d, %Y" }}</time> · {{ mins }} min read</span>
+  </span>
+</a>
