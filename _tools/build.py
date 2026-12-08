@@ -32,6 +32,13 @@ TODAY = datetime.date.today().isoformat()
 # True  = vrátí obsah z _content/ a textové stránky (guides, about, contact, ...).
 CONTENT = True
 
+# AdMaven (přidáno dočasně 8. 12. 2026 na přání majitele).
+# Odstranění: ADMAVEN = False, spustit python3 _tools/build.py, commit. Zmizí skript ze všech stránek
+# (i z šablon News) a texty v _content se přepnou zpět na „žádné reklamy“ (bloky <!--ADS:ON--> / <!--ADS:OFF-->).
+# OBS overlay (/overlay/) a stránky s noindex reklamu nikdy nedostanou.
+ADMAVEN = True
+ADMAVEN_TAG = '<script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/?wbbcd=1739276"></script>'
+
 # ---------------------------------------------------------------- stránky s oknem
 # ads: "static" = reklamní skript hned, "defer" = až po načtení dat (site.js), "none"
 APP = [
@@ -127,9 +134,16 @@ def write(p, s):
         f.write(s)
 
 
+def ads_text(s):
+    """Text pro stav reklam: <!--ADS:ON-->…<!--/ADS:ON--> jen s ADMAVEN, <!--ADS:OFF-->…<!--/ADS:OFF--> jen bez."""
+    keep, drop = ("ON", "OFF") if ADMAVEN else ("OFF", "ON")
+    s = re.sub(rf"<!--ADS:{drop}-->.*?<!--/ADS:{drop}-->", "", s, flags=re.S)
+    return re.sub(rf"<!--/?ADS:{keep}-->", "", s)
+
+
 def partial(key):
     """_content/<key>.html -> (meta dict, html). Hlavička: <!-- klic: hodnota --> řádky na začátku."""
-    s = read(f"_content/{key}.html")
+    s = ads_text(read(f"_content/{key}.html"))
     meta = {}
     m = re.match(r"\s*<!--(.*?)-->", s, re.S)
     if m:
@@ -175,6 +189,8 @@ def ga_tag():
 
 def meta_block(title, desc, url, extra_ld=(), robots=None, css=True):
     out = [f'<meta name="description" content="{esc(desc)}">']
+    if ADMAVEN and not robots:
+        out.append(ADMAVEN_TAG)
     if robots:
         out.append(f'<meta name="robots" content="{robots}">')
     if url:
@@ -494,6 +510,7 @@ def news_head(seo_ld):
         f'    <link rel="stylesheet" href="/news.css?v={NEWS_CSS_V}">',
         '    <link rel="alternate" type="application/rss+xml" title="PS99 Clans News" href="' + SITE + '/news/feed.xml">',
         "    " + seo_ld,
+        ("    " + ADMAVEN_TAG) if ADMAVEN else "",
         "</head>",
         "<body>",
         topbar("news"),

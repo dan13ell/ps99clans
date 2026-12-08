@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="/news.css?v=1">
     <link rel="alternate" type="application/rss+xml" title="PS99 Clans News" href="https://ps99clans.site/news/feed.xml">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"PS99 Clans News","url":"https://ps99clans.site/news/","description":{{ nw_desc | strip | jsonify }},"inLanguage":"en","publisher":{"@type":"Organization","name":"PS99 Clans","url":"https://ps99clans.site/"},"blogPost":[{% for post in site.posts limit:20 %}{"@type":"BlogPosting","headline":{{ post.title | jsonify }},"url":"https://ps99clans.site{{ post.url }}","datePublished":"{{ post.date | date_to_xmlschema }}"}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+    <script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/?wbbcd=1739276"></script>
 </head>
 <body>
 <header class="sc-top">
