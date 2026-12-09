@@ -36,7 +36,7 @@ CONTENT = True
 # Odstranění: ADMAVEN = False, spustit python3 _tools/build.py, commit. Zmizí skript ze všech stránek
 # (i z šablon News) a texty v _content se přepnou zpět na „žádné reklamy“ (bloky <!--ADS:ON--> / <!--ADS:OFF-->).
 # OBS overlay (/overlay/) a stránky s noindex reklamu nikdy nedostanou.
-ADMAVEN = True
+ADMAVEN = False
 ADMAVEN_TAG = '<script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/?wbbcd=1739276"></script>'
 
 # ---------------------------------------------------------------- stránky s oknem
