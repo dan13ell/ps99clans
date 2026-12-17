@@ -39,6 +39,37 @@ CONTENT = True
 ADMAVEN = False
 ADMAVEN_TAG = '<script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/?wbbcd=1739276"></script>'
 
+# Yandex reklama (přidáno dočasně 17. 12. 2026 na přání majitele).
+# Odstranění: YANDEX = False, spustit python3 _tools/build.py, commit. Zmizí ze všech stránek
+# a texty v privacy/about se přepnou zpět na „žádné reklamy“.
+# Jeden reklamní blok na stránku: pod oknem na stránkách s obsahem (Clans, Top Clans, Leagues,
+# Players, Compare, OBS Overlays, profily, live), v návodech, na About a v News.
+# Nikdy: OBS overlay, Leaderboards, Live Top 500, Programs (nemají místo pod oknem),
+# privacy, terms, contact, changelog, 404.
+YANDEX = True
+YANDEX_BLOCK = "R-A-20681894-1"
+
+
+def ad_network():
+    return "Yandex" if YANDEX else ("AdMaven" if ADMAVEN else "")
+
+
+def yandex_html():
+    """Loader + jeden blok. Popisek „Advertisement“ se ukáže, až když Yandex opravdu něco vykreslí."""
+    if not YANDEX:
+        return ""
+    b = YANDEX_BLOCK
+    return (f'<!-- Yandex.RTB {b} -->\n'
+            '<style>.sc-ad{margin:0 auto 26px;max-width:1020px;text-align:center}'
+            '.sc-ad small{display:none;font:600 12px/1 Fredoka,sans-serif;color:#8a94a6;letter-spacing:.5px;'
+            'text-transform:uppercase;margin:0 0 6px}.sc-ad:has(.sc-ad-slot>*) small{display:block}</style>\n'
+            f'<div class="sc-ad"><small>Advertisement</small><div class="sc-ad-slot" id="yandex_rtb_{b}"></div></div>\n'
+            '<script>window.yaContextCb=window.yaContextCb||[]</script>\n'
+            '<script src="https://yandex.ru/ads/system/context.js" async></script>\n'
+            '<script>window.yaContextCb.push(()=>{Ya.Context.AdvManager.render({'
+            f'"blockId":"{b}","renderTo":"yandex_rtb_{b}"'
+            '})})</script>\n')
+
 # ---------------------------------------------------------------- stránky s oknem
 # ads: "static" = reklamní skript hned, "defer" = až po načtení dat (site.js), "none"
 APP = [
@@ -136,7 +167,8 @@ def write(p, s):
 
 def ads_text(s):
     """Text pro stav reklam: <!--ADS:ON-->…<!--/ADS:ON--> jen s ADMAVEN, <!--ADS:OFF-->…<!--/ADS:OFF--> jen bez."""
-    keep, drop = ("ON", "OFF") if ADMAVEN else ("OFF", "ON")
+    keep, drop = ("ON", "OFF") if (ADMAVEN or YANDEX) else ("OFF", "ON")
+    s = s.replace("%AD_NETWORK%", ad_network())
     s = re.sub(rf"<!--ADS:{drop}-->.*?<!--/ADS:{drop}-->", "", s, flags=re.S)
     return re.sub(rf"<!--/?ADS:{keep}-->", "", s)
 
@@ -382,7 +414,8 @@ def build_app(p):
                        "logo": SITE + "/images/favicon.png", "email": "danielmairich@gmail.com"})
     s = replace_block(s, "HEAD", meta_block(p["title"], p["desc"], p["url"], lds), "</head>")
     s = links_to_anchors(s)
-    content = (f'<main class="sc" id="guide" data-peek="{esc(p["peek"])}">\n{panelize(body, p["label"])}</main>\n{footer()}\n'
+    ad = yandex_html() if p["ads"] != "none" else ""
+    content = (f'<main class="sc" id="guide" data-peek="{esc(p["peek"])}">\n{ad}{panelize(body, p["label"])}</main>\n{footer()}\n'
                f'    <script src="/site.js?v={JS_V}"></script>')
     s = replace_block(s, "BODY", content, "</body>")
     write(p["file"], s)
@@ -441,6 +474,11 @@ def build_doc(d):
         meta_html = (f'<div class="sc-meta"><span class="sc-chip">Updated {upd.strftime("%b")} {upd.day}, {upd.year}</span>'
                      f'<span class="sc-chip">{mins} min read</span><span class="sc-chip">By PS99 Clans</span></div>\n')
     body = body.replace("<!--META-->", meta_html)
+    if d["ads"] != "none" and YANDEX:
+        if "</p>" in body:
+            body = body.replace("</p>", "</p>\n" + yandex_html(), 1)
+        else:
+            body += yandex_html()
 
     robots = meta.get("robots")
     head = [
@@ -657,8 +695,11 @@ NEWS_HOME_BODY = """<main class="sc">
 
 def build_news_templates():
     write("_includes/news-card.html", NEWS_CARD)
-    write("_layouts/news-post.html", news_head(NEWS_POST_LD) + "\n" + NEWS_POST_BODY + "\n" + news_foot())
-    write("_layouts/news-home.html", news_head(NEWS_HOME_LD) + "\n" + NEWS_HOME_BODY + "\n" + news_foot())
+    ad = yandex_html()
+    post = NEWS_POST_BODY.replace('  <div class="nw-share">', ad + '  <div class="nw-share">', 1)
+    home = NEWS_HOME_BODY.replace('<p class="nw-empty" hidden>', ad + '<p class="nw-empty" hidden>', 1)
+    write("_layouts/news-post.html", news_head(NEWS_POST_LD) + "\n" + post + "\n" + news_foot())
+    write("_layouts/news-home.html", news_head(NEWS_HOME_LD) + "\n" + home + "\n" + news_foot())
 
 
 def sitemap():
