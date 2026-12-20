@@ -46,7 +46,7 @@ ADMAVEN_TAG = '<script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/
 # Players, Compare, OBS Overlays, profily, live), v návodech, na About a v News.
 # Nikdy: OBS overlay, Leaderboards, Live Top 500, Programs (nemají místo pod oknem),
 # privacy, terms, contact, changelog, 404.
-YANDEX = True
+YANDEX = False
 YANDEX_BLOCK = "R-A-20681894-1"
 
 
