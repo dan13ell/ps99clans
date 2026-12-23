@@ -46,6 +46,12 @@ ADMAVEN_TAG = '<script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/
 # Nikdy: OBS overlay, Leaderboards, Live Top 500, Programs (nemají místo pod oknem),
 # privacy, terms, contact, changelog, 404.
 YANDEX = False
+
+# YouTarget video reklama (dočasně od 23. 12. 2026). Kód je v /ytvideo.js.
+# True -> <script src="/ytvideo.js"> v hlavičce všech stránek s oknem (ne OBS overlay).
+# Odstranění: YOUTARGET = False, spustit python3 _tools/build.py, commit (ytvideo.js pak můžeš smazat).
+YOUTARGET = True
+YOUTARGET_TAG = '<script src="/ytvideo.js?v=1" defer></script>'
 YANDEX_BLOCK = "R-A-20681894-1"
 
 
@@ -221,6 +227,8 @@ def meta_block(title, desc, url, extra_ld=(), robots=None, css=True):
     out = [f'<meta name="description" content="{esc(desc)}">']
     if ADMAVEN and not robots:
         out.append(ADMAVEN_TAG)
+    if YOUTARGET and not robots:
+        out.append(YOUTARGET_TAG)
     if robots:
         out.append(f'<meta name="robots" content="{robots}">')
     if url:
