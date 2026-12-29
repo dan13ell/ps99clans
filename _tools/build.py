@@ -50,6 +50,12 @@ YANDEX = False
 # YouTarget video reklama (dočasně od 23. 12. 2026). Kód je v /ytvideo.js.
 # True -> <script src="/ytvideo.js"> v hlavičce všech stránek s oknem (ne OBS overlay).
 # Odstranění: YOUTARGET = False, spustit python3 _tools/build.py, commit (ytvideo.js pak můžeš smazat).
+# Ověřovací značky reklamních sítí / služeb (meta tag v hlavičce všech stránek s oknem).
+# Bitmedia.io přidáno 29. 12. 2026. Smazáním řádku a spuštěním build.py zmizí.
+SITE_VERIFY = [
+    '<meta name="bitmedia-site-verification" content="b5c117ac51e4acf735e4fe17b5f7359f" />',
+]
+
 YOUTARGET = True
 YOUTARGET_TAG = '<script src="/ytvideo.js?v=1" defer></script>'
 YANDEX_BLOCK = "R-A-20681894-1"
@@ -229,6 +235,8 @@ def meta_block(title, desc, url, extra_ld=(), robots=None, css=True):
         out.append(ADMAVEN_TAG)
     if YOUTARGET and not robots:
         out.append(YOUTARGET_TAG)
+    if not robots:
+        out.extend(SITE_VERIFY)
     if robots:
         out.append(f'<meta name="robots" content="{robots}">')
     if url:
