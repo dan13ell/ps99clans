@@ -4,6 +4,8 @@
   // id   – cokoli unikátního (podle něj se pozná, že ji člověk už viděl), nikdy neměnit
   // date – datum, icon – obrázek, text – max. cca 60 znaků (3 řádky), jinak se karta nevejde pod okno, href – kam vede tlačítko (volitelné)
   const UPDATES = [
+    { id: "purple", date: "Dec 31", icon: "/images/hotbar/star.png",
+      text: "New look! The whole site is purple now." },
     { id: "hatches", date: "Dec 31", icon: "/images/hotbar/hatches.png?v=2", href: "/hatches/",
       text: "Hatches! Add yourself and show everyone your new huges." },
     { id: "leagues", date: "Dec 31", icon: "/images/hotbar/clans.png", href: "/leagues/",
@@ -12,6 +14,7 @@
       text: "Leaderboards! All active contests live. Click a player to follow." },
   ];
   if (!UPDATES.length || document.querySelector(".wn-link")) return;
+  if (location.pathname.startsWith("/live-placement/")) return;   // tam je v rohu odznak LIVE a karty přes celou stránku
 
   const KEY = "ps99WhatsNew";
   let seen = "";

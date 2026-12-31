@@ -252,7 +252,7 @@ def meta_block(title, desc, url, extra_ld=(), robots=None, css=True):
         f'<meta property="og:description" content="{esc(desc)}">',
         f'<meta property="og:image" content="{SITE}/images/favicon.png">',
         '<meta name="twitter:card" content="summary">',
-        '<meta name="theme-color" content="#89B3F9">',
+        '<meta name="theme-color" content="#9A52EA">',
     ]
     if css:
         out.append(f'<link rel="stylesheet" href="/site.css?v={CSS_V}">')
