@@ -17,7 +17,7 @@
       activeOn: (p) => p.startsWith("/live-placement/") },
     { id: "leaderboards", label: "Leaderboards", icon: "/images/hotbar/leaderboards.png", href: "/leaderboards/",
       activeOn: (p) => p.startsWith("/leaderboards/") },
-    { id: "hatches", label: "Hatches", icon: "/images/hotbar/hatches.png", href: "/hatches/",
+    { id: "hatches", label: "Hatches", icon: "/images/hotbar/hatches.png?v=2", href: "/hatches/",
       activeOn: (p) => p.startsWith("/hatches/") },
     { id: "obs",     label: "OBS Overlays", icon: "/images/hotbar/obs.png", href: "/overlays/",
       activeOn: (p) => p.startsWith("/overlays/") },
