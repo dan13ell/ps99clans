@@ -591,6 +591,45 @@
             return "https://placehold.co/90x90/ffffff/000000?text=Clan";
         }
 
+        // Seznam má 5000 lig. Dokud jich worker v /leagues-all pošle méně, chybějící strany se dotáhnou až ve chvíli, kdy jsou potřeba.
+        const MAX_LEAGUES = 5000;
+        const extraPages = {};         // číslo strany -> Promise
+
+        function loadExtraPage(n) {
+            if (!extraPages[n]) {
+                extraPages[n] = fetch(`${WORKER_URL}/v1/leagues?page=${n}&pageSize=100&sort=Points`)
+                    .then(r => r.json())
+                    .then(j => {
+                        const d = j && j.status === "ok" ? j.data : null;
+                        const arr = Array.isArray(d) ? d : (d && d.leagues) || null;
+                        if (!arr) throw new Error("bad data");
+                        return arr.map((x, i) => ({ ...x, _originalRank: (n - 1) * 100 + i + 1 }));
+                    })
+                    .catch(() => { delete extraPages[n]; return null; });
+            }
+            return extraPages[n];
+        }
+
+        // celkem lig k zobrazení (plný neúplný seznam = pokračuje dál)
+        function leagueTotal() {
+            const n = allLeaguesData.length;
+            return n >= 1000 && n % 100 === 0 ? Math.max(n, MAX_LEAGUES) : n;
+        }
+
+        // při hledání dotáhne všechny zbývající strany (jednou)
+        let restLoading = null;
+        function ensureAllLeagues() {
+            if (restLoading || allLeaguesData.length >= leagueTotal()) return;
+            const base = allLeaguesData, first = base.length / 100 + 1, nums = [];
+            for (let p = first; p <= MAX_LEAGUES / 100; p++) nums.push(p);
+            restLoading = Promise.all(nums.map(loadExtraPage)).then(parts => {
+                restLoading = null;
+                if (allLeaguesData !== base || parts.some(x => !x)) return;
+                allLeaguesData = base.concat(...parts);
+                if (searchQuery.trim()) renderLeaderboard(true);
+            }).finally(() => { if (searchQuery.trim() && !document.querySelector(".clan-row")) renderLeaderboard(true); });
+        }
+
         async function fetchLeaguesData(isSilent = false) {
             const list = document.getElementById("clanCardsList");
 
@@ -603,6 +642,8 @@
                 const json = await res.json();
                 if (json && json.status === "ok" && Array.isArray(json.data) && json.data.length > 0) {
                     allLeaguesData = json.data;
+                    Object.keys(extraPages).forEach(k => delete extraPages[k]);
+                    if (searchQuery.trim()) ensureAllLeagues();
                 }
             } catch (err) {
                 console.warn("Chyba při načítání lig:", err);
@@ -636,13 +677,13 @@
             }
 
             if (displayData.length === 0) {
-                const msg = allLeaguesData.length === 0 ? "Could not load leagues." : "No leagues found.";
+                const msg = allLeaguesData.length === 0 ? "Could not load leagues." : restLoading ? "Searching..." : "No leagues found.";
                 list.innerHTML = `<div class="leaderboard-loading">${msg}</div>`;
                 if (footerEl) footerEl.style.display = "none";
                 return;
             }
 
-            const totalPages = Math.max(1, Math.ceil(displayData.length / itemsPerPage));
+            const totalPages = Math.max(1, Math.ceil((isSearching ? displayData.length : leagueTotal()) / itemsPerPage));
             if (currentPage > totalPages) currentPage = totalPages;
 
             if (footerEl) footerEl.style.display = (!isSearching && totalPages > 1) ? "block" : "none";
@@ -651,6 +692,25 @@
             const pageData = isSearching
                 ? displayData.slice(0, itemsPerPage)
                 : displayData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+            if (!isSearching && pageData.length === 0) {
+                const wanted = currentPage;
+                if (pageText) pageText.textContent = wanted;
+                if (!keepScroll) { list.__html = null; list.innerHTML = `<div class="leaderboard-loading">Loading...</div>`; }
+                loadExtraPage(wanted).then(rows => {
+                    if (currentPage !== wanted || searchQuery.trim()) return;
+                    if (rows) { drawRows(rows, keepScroll, savedScroll); if (!keepScroll) stayAtPager(); }
+                    else if (!keepScroll) list.innerHTML = `<div class="leaderboard-loading">Could not load leagues.</div>`;
+                });
+                return;
+            }
+            drawRows(pageData, keepScroll, savedScroll);
+        }
+
+        function drawRows(pageData, keepScroll, savedScroll) {
+            const list = document.getElementById("clanCardsList");
+            const pageText = document.getElementById("pageNumberDisplay");
+            const scrollContainer = document.getElementById("leaderboardList");
 
             let html = "";
             pageData.forEach(clan => {
@@ -694,6 +754,7 @@
             inputSearch.addEventListener("input", (e) => {
                 searchQuery = e.target.value;
                 currentPage = 1;
+                if (searchQuery.trim()) ensureAllLeagues();
                 renderLeaderboard();
             });
         }
@@ -712,7 +773,7 @@
             });
             nextBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
-                const totalPages = Math.ceil(allLeaguesData.length / itemsPerPage);
+                const totalPages = Math.ceil(leagueTotal() / itemsPerPage);
                 if (currentPage < totalPages) {
                     currentPage++;
                     renderLeaderboard();

@@ -543,6 +543,7 @@
         }
     </style>
     <script src="/avatars.js?v=4"></script>
+    <script src="/league-activity.js?v=1"></script>
 <!--SC:HEAD-->
     <meta name="description" content="Pet Simulator 99 league profile: members, their league points, the league&#x27;s place on the leaderboard and its total score.">
     <script src="/ytvideo.js?v=1" defer></script>
@@ -705,6 +706,7 @@
         const AV_OPTS = { size: "180x180", circular: true };
         let cachedRank = null;
         let rankLoading = false;
+        let currentLeague = null;      // pro panel aktivity (league-activity.js)
 
         // Stáhne jen chybějící jména a avatary (obojí současně), všechno řeší worker
         async function fetchRobloxUserData(userIds) {
@@ -784,6 +786,13 @@
             listContainer.innerHTML = membersHtml;
             listContainer.scrollTop = savedScrollTop;
             Avatars.fill(listContainer, AV_OPTS);
+
+            if (window.LeagueActivity && currentLeague) {
+                LeagueActivity.update(currentLeague, finalMembersList.map(m => {
+                    const uid = parseUserId(m.UserID);
+                    return { uid, name: nameCache[uid] || (namesFinal ? `Player_${uid}` : "..."), points: m.resolvedPoints || 0 };
+                }));
+            }
         }
 
         async function loadClanProfile(isSilent = false) {
@@ -854,7 +863,15 @@
                     placeTextEl.textContent = `Place: ${cachedRank || "..."}`;
                     placeTextEl.style.display = "block";
                 }
-                fetchLeagueRank(clan.Name);
+                const season = clan.Season || {};
+                currentLeague = { name: clan.Name, live: season.State !== "past", place: clan.Place || 0, season: season.ID || "" };
+                // pořadí posílá rovnou detail ligy; seznam všech lig se stahuje, jen když v něm chybí
+                if (clan.Place > 0) {
+                    cachedRank = `#${clan.Place}`;
+                    if (placeTextEl) placeTextEl.textContent = `Place: ${cachedRank}`;
+                } else {
+                    fetchLeagueRank(clan.Name);
+                }
 
                 const ownerId = parseUserId(clan.Owner);
 
