@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5T889PLGJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-M5T889PLGJ');
+    </script>
+
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hatches – Live Huge, Titanic &amp; Gargantuan Hatches in PS99 | PS99 Clans</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700;800&family=Fredoka+One&family=Roboto:wght@600&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="image" href="/images/compare-bg.png">
+    <link rel="preload" as="image" href="/images/hotbar/hatches.png">
+    <link rel="preload" as="image" href="/images/scroller.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif !important;
+            font-weight: 600;
+            user-select: none;
+        }
+        html, body {
+            width: 100vw;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none;
+        }
+        body { background-color: #89b3f9; display: flex; justify-content: center; align-items: center; }
+
+        .app-scaler { position: relative; display: flex; justify-content: center; align-items: center; transform-origin: center center; }
+        .game-window { position: relative; display: inline-block; overflow: visible; }
+        .menu-bg { display: block; width: auto; height: auto; filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.35)); }
+
+        .fo, .fo * { font-family: 'Fredoka One', 'Fredoka', sans-serif !important; font-weight: 400 !important; }
+
+        /* logo: vajíčko + text (stejná výška a místo jako ostatní loga) */
+        .ha-logo-ic { position: absolute; left: -34px; top: -70px; width: 101px; height: 113px; z-index: 998; pointer-events: none; transform: rotate(-9deg); }
+        .ha-logo-tx {
+            position: absolute; left: 50px; top: -46px; z-index: 999; pointer-events: none;
+            font-size: 57px; line-height: normal; color: #FFFFFF; white-space: nowrap;
+            -webkit-text-stroke: 11px #2A2B31; paint-order: stroke fill;
+        }
+
+        .close-btn {
+            position: absolute; left: 1044px; top: -30px; width: 72px; height: 73px;
+            background: url("/images/X.png") no-repeat center center; background-size: 100% 100%;
+            cursor: pointer; z-index: 999;
+            filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.35));
+            transition: all 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .close-btn:hover:not(:active) { left: 1042px; top: -34px; width: 76px; height: 77px; }
+        .close-btn:active { background-image: url("/images/X-clicked.png"); left: 1047px; top: -29px; width: 66px; height: 67px; }
+
+        .stroke { color: #FFFFFF; -webkit-text-stroke: 7px #000; paint-order: stroke fill; stroke-linejoin: round; font-weight: 800 !important; white-space: nowrap; }
+
+        /* ---------- horní řádek: filtry a souhrn ---------- */
+        .ha-chips { position: absolute; left: 330px; top: 17px; display: flex; gap: 7px; z-index: 901; }
+        .ha-chip {
+            height: 32px; padding: 0 13px; border: 3px solid #000; border-radius: 10px; background: #FFFFFF; color: #2B2D33;
+            font-size: 16px; line-height: 1; font-weight: 700 !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .ha-chip:hover:not(:active) { transform: scale(1.03); }
+        .ha-chip:active { transform: scale(0.97); }
+        .ha-chip.on { background: #FFD83D; }
+        .ha-chip[hidden] { display: none; }
+        .ha-sum { position: absolute; right: 74px; top: 23px; font-size: 16px; line-height: 20px; color: #8E9099; font-weight: 700 !important; white-space: nowrap; }
+
+        /* ---------- můj účet ---------- */
+        .ha-me {
+            position: absolute; left: 22px; top: 60px; width: 1048px; height: 74px; z-index: 901;
+            display: flex; align-items: center; gap: 14px; padding: 0 12px 0 16px;
+            background: #DDF0FF; border: 4px solid #000; border-radius: 14px;
+        }
+        .ha-me[hidden] { display: none; }
+        .ha-txt { flex: 1 1 auto; min-width: 0; }
+        .ha-t1 { font-size: 21px; line-height: 25px; color: #23252B; font-weight: 700 !important; white-space: nowrap; }
+        .ha-t2 { font-size: 15.5px; line-height: 20px; color: #5F6B7E; white-space: nowrap; }
+        .ha-t2.err { color: #D6243F; font-weight: 700 !important; }
+        .ha-in {
+            flex: 0 0 auto; width: 300px; height: 48px; border: 4px solid #000; border-radius: 12px; outline: none; background: #FFFFFF;
+            padding: 0 16px; font-size: 21px; color: #23252B; user-select: text; -webkit-user-select: text; touch-action: manipulation;
+        }
+        .ha-in::placeholder { color: #B4B8C2; opacity: 1; }
+        .ha-in:focus { background: #FFFDF0; }
+        .ha-btn {
+            flex: 0 0 auto; height: 50px; min-width: 112px; padding: 0 20px 3px; border: 4px solid #1B5200; border-radius: 9px; cursor: pointer;
+            background: linear-gradient(180deg, #9CFF2E 0%, #62E800 100%); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.14);
+            font-size: 25px; line-height: 1; -webkit-tap-highlight-color: transparent; text-decoration: none; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .ha-btn.stroke { -webkit-text-stroke: 6px #1B3A08; }
+        .ha-btn:hover:not(:active):not(:disabled) { transform: scale(1.03); }
+        .ha-btn:active:not(:disabled) { transform: scale(0.97); }
+        .ha-btn:disabled { filter: saturate(0.35); cursor: default; }
+        .ha-btn.red { background: linear-gradient(180deg, #FF6B80 0%, #F0284A 100%); border-color: #5C0716; font-size: 20px; min-width: 104px; height: 46px; }
+        .ha-btn.red.stroke { -webkit-text-stroke: 6px #4A0714; }
+        .ha-q {
+            flex: 0 0 auto; width: 38px; height: 38px; border: 3px solid #000; border-radius: 50%; background: #FFFFFF; color: #23252B;
+            font-size: 22px; line-height: 1; font-weight: 700 !important; cursor: pointer; transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        .ha-q:hover:not(:active) { transform: scale(1.04); }
+        .ha-q:active { transform: scale(0.95); }
+        .ha-myav { flex: 0 0 auto; width: 50px; height: 50px; border: 3px solid #000; border-radius: 11px; background: #E4F1FF; object-fit: cover; }
+
+        /* ---------- seznam ---------- */
+        .ha-scroll {
+            position: absolute; left: 8px; top: 142px; width: 1096px; height: 421px;
+            overflow-y: auto; overflow-x: hidden; z-index: 900; border-radius: 0 0 16px 16px; overflow-anchor: none;
+            touch-action: pan-y pinch-zoom !important; overscroll-behavior: contain !important;
+        }
+        .ha-list { width: 1085px; min-height: 100%; padding: 0 23px 14px 14px; overflow: hidden; }   /* končí u rámu, ať přes něj řádek nevyjíždí */
+        .ha-item { height: 98px; }
+        .ha-row {
+            position: relative; height: 90px; border: 4px solid #000; border-radius: 14px; background: #F7FFFF;
+            box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.05);
+        }
+        .t2 .ha-row { background: linear-gradient(90deg, #FFE9A6 0%, #FFF8E0 60%); }
+        .t3 .ha-row { background: linear-gradient(90deg, #E9B8FF 0%, #F9EBFF 60%); }
+        .ha-pet {
+            position: absolute; left: 7px; top: 5px; width: 72px; height: 72px; border: 3px solid #000; border-radius: 11px;
+            background: linear-gradient(180deg, #E4F3FF 0%, #BFE0FF 100%); display: flex; align-items: center; justify-content: center;
+        }
+        .ha-pet.gold { background: linear-gradient(180deg, #FFF3B0 0%, #FFC93C 100%); }
+        .ha-pet.rain { background: linear-gradient(135deg, #FF8A8A 0%, #FFD36B 25%, #8CF29A 50%, #7CC8FF 75%, #D79BFF 100%); }
+        .ha-pet img { width: 62px; height: 62px; object-fit: contain; pointer-events: none; }
+        .ha-who { position: absolute; left: 94px; top: 7px; height: 28px; display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 28px; color: #5F6470; white-space: nowrap; }
+        .ha-who b { color: #17181C; font-weight: 700 !important; }
+        .ha-av { width: 28px; height: 28px; border-radius: 7px; background: #E4F1FF; box-shadow: 0 0 0 2px #000; object-fit: cover; }
+        .ha-name { position: absolute; left: 92px; top: 36px; height: 42px; display: flex; align-items: center; gap: 10px; padding-left: 4px; }
+        .ha-name .stroke { font-size: 30px; line-height: 42px; padding: 0 4px; }
+        .ha-name.long .stroke { font-size: 24px; }
+        .t2 .ha-name .stroke { color: #FFD83D; }
+        .t3 .ha-name .stroke { color: #EBA6FF; }
+        .ha-tag { height: 24px; padding: 0 9px; border: 2.5px solid #000; border-radius: 8px; font-size: 13.5px; line-height: 19px; color: #17181C; font-weight: 700 !important; white-space: nowrap; background: #FFFFFF; }
+        .ha-tag.gold { background: #FFCF33; }
+        .ha-tag.rain { background: linear-gradient(90deg, #FF9C9C, #FFE08A, #A5F5AF, #9BD6FF, #E0B0FF); }
+        .ha-tag.shiny { background: #B6F4FF; }
+        .ha-time { position: absolute; right: 16px; top: 9px; font-size: 18px; line-height: 24px; color: #2DA84B; font-weight: 700 !important; white-space: nowrap; }
+        .ha-time.old { color: #8E9099; }
+        .ha-ex { position: absolute; right: 16px; top: 45px; font-size: 16px; line-height: 24px; color: #8E9099; font-weight: 700 !important; white-space: nowrap; }
+
+        /* nový hatch: místo se rozevře a řádek vyjede zprava */
+        .ha-item.in { animation: haOpen 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .ha-item.in .ha-row { animation: haSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+        .ha-item.in .ha-pet { animation: haPop 0.42s cubic-bezier(0.2, 1.7, 0.4, 1) 0.34s both; }
+        .ha-item.first .ha-row { animation: haSlide 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i) * 55ms); }
+        @keyframes haOpen { from { height: 0; } to { height: 98px; } }
+        @keyframes haSlide { from { transform: translateX(1100px); } to { transform: none; } }
+        @keyframes haPop { from { transform: scale(0.4); } to { transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .ha-item.in, .ha-item .ha-row, .ha-item .ha-pet { animation: none !important; } }
+
+        .ha-msg { padding: 118px 40px 0; text-align: center; font-size: 25px; line-height: 34px; color: #8E9099; }
+        .ha-msg small { display: block; font-size: 18px; line-height: 26px; }
+        .ha-new {
+            position: absolute; left: 50%; top: 150px; transform: translateX(-50%); z-index: 905; height: 36px; padding: 0 16px;
+            border: 3px solid #000; border-radius: 12px; background: #FFD83D; color: #17181C; font-size: 17px; font-weight: 700 !important; cursor: pointer;
+        }
+        .ha-new[hidden] { display: none; }
+
+        /* ---------- návod ---------- */
+        .ha-help { position: absolute; left: 22px; top: 142px; width: 1048px; height: 410px; z-index: 910; background: #FFFFFF; border: 4px solid #000; border-radius: 14px; padding: 16px 26px; }
+        .ha-help[hidden] { display: none; }
+        .ha-help h2 { font-size: 27px; line-height: 34px; color: #17181C; font-weight: 700 !important; }
+        .ha-step { display: flex; align-items: center; gap: 14px; margin-top: 11px; font-size: 19px; line-height: 24px; color: #3B3F49; }
+        .ha-step i { flex: 0 0 auto; width: 38px; height: 38px; border: 3px solid #000; border-radius: 11px; background: #FFD83D; color: #17181C; font-style: normal; font-size: 21px; line-height: 32px; text-align: center; font-weight: 700 !important; }
+        .ha-step b { color: #17181C; font-weight: 700 !important; }
+        .ha-note { margin-top: 13px; font-size: 16px; line-height: 21px; color: #7B808C; }
+        .ha-acts { position: absolute; left: 26px; bottom: 16px; display: flex; gap: 12px; }
+        .ha-btn.grey { background: linear-gradient(180deg, #E9ECF2 0%, #C9CED8 100%); border-color: #30333B; }
+        .ha-btn.grey.stroke { -webkit-text-stroke: 6px #30333B; }
+
+        /* ---------- FEEDBACK / Privacy ---------- */
+        .ps99-feedback-btn {
+            position: fixed; top: 14px; right: 14px; z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+            padding: 5px 13px; background: #FFFFFF; border: 2.5px solid #000000; border-radius: 9px;
+            color: #000000; font-size: 13.5px; font-weight: 600 !important; font-family: 'Fredoka', sans-serif !important;
+            text-decoration: none; box-shadow: 0 3px 0 #000000, 0 5px 10px rgba(0, 0, 0, 0.2); cursor: pointer;
+            transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1),
+                        box-shadow 0.044s cubic-bezier(0.1, 0.9, 0.2, 1),
+                        background-color 0.044s cubic-bezier(0.1, 0.9, 0.2, 1);
+            user-select: none;
+        }
+        .ps99-feedback-btn:hover:not(:active) { background-color: #F0F4FF; transform: translateY(-1.5px) scale(1.02); box-shadow: 0 4.5px 0 #000000, 0 7px 12px rgba(0, 0, 0, 0.25); }
+        .ps99-feedback-btn:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 #000000, 0 2px 4px rgba(0, 0, 0, 0.2); background-color: #E2E8F0; }
+
+        .privacy-link {
+            position: fixed; bottom: 14px; right: 14px; z-index: 99999;
+            color: #FFFFFF; font-size: 13px; font-weight: 700 !important; text-decoration: underline;
+            -webkit-text-stroke: 2.5px #000000; paint-order: stroke fill; cursor: pointer;
+            opacity: 0.8; transition: opacity 0.2s ease;
+        }
+        .privacy-link:hover { opacity: 1; }
+    </style>
+<!--SC:HEAD-->
+    <meta name="description" content="Live list of huge, titanic and gargantuan pets hatched in Pet Simulator 99. Add your username and your next hatch shows up here.">
+    <script src="/ytvideo.js?v=1" defer></script>
+    <meta name="bitmedia-site-verification" content="b5c117ac51e4acf735e4fe17b5f7359f" />
+    <link rel="canonical" href="https://ps99clans.site/hatches/">
+    <meta property="og:url" content="https://ps99clans.site/hatches/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PS99 Clans">
+    <meta property="og:title" content="Hatches – Live Huge, Titanic &amp; Gargantuan Hatches in PS99 | PS99 Clans">
+    <meta property="og:description" content="Live list of huge, titanic and gargantuan pets hatched in Pet Simulator 99. Add your username and your next hatch shows up here.">
+    <meta property="og:image" content="https://ps99clans.site/images/favicon.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#89B3F9">
+    <!--/SC:HEAD-->
+</head>
+<body>
+
+    <div class="app-scaler" id="appScaler">
+        <div class="game-window">
+            <img class="menu-bg" src="/images/compare-bg.png" draggable="false" alt="">
+            <img class="ha-logo-ic" src="/images/hotbar/hatches.png" draggable="false" alt="">
+            <h1 class="ha-logo-tx fo">Hatches!</h1>
+
+            <div class="ha-chips" id="chips">
+                <button class="ha-chip on" data-f="">All</button>
+                <button class="ha-chip" data-f="tier=1">Huge</button>
+                <button class="ha-chip" data-f="tier=2">Titanic</button>
+                <button class="ha-chip" data-f="tier=3">Gargantuan</button>
+                <button class="ha-chip" data-f="mine" id="chipMine" hidden>Mine</button>
+            </div>
+            <div class="ha-sum" id="sum"></div>
+
+            <form class="ha-me" id="joinBox" autocomplete="off">
+                <div class="ha-txt">
+                    <div class="ha-t1">Show your hatches here</div>
+                    <div class="ha-t2" id="joinMsg" role="status">Add your Roblox username. One account per person.</div>
+                </div>
+                <button class="ha-q" type="button" data-help aria-label="How it works">?</button>
+                <input class="ha-in" id="joinIn" type="text" maxlength="21" placeholder="Username" aria-label="Roblox username" autocapitalize="off" autocorrect="off" spellcheck="false">
+                <button class="ha-btn stroke" id="joinBtn" type="submit">Add</button>
+            </form>
+            <div class="ha-me" id="meBox" hidden>
+                <img class="ha-myav" id="meAv" alt="" draggable="false">
+                <div class="ha-txt">
+                    <div class="ha-t1" id="meName"></div>
+                    <div class="ha-t2" id="meMsg" role="status"></div>
+                </div>
+                <button class="ha-q" type="button" data-help aria-label="How it works">?</button>
+                <button class="ha-btn red stroke" id="leaveBtn" type="button">Remove</button>
+            </div>
+
+            <div class="ha-scroll" id="haScroll"><div class="ha-list" id="list" aria-live="polite"></div></div>
+            <button class="ha-new" id="newBtn" type="button" hidden></button>
+
+            <div class="ha-help" id="help" hidden>
+                <h2 id="helpTitle">How to get on the list</h2>
+                <div class="ha-step"><i>1</i><div>Open <b>db.biggames.io</b> (the official PS99 site) and sign in with your Roblox account.</div></div>
+                <div class="ha-step"><i>2</i><div>Go to <b>Settings</b> and make your <b>Inventory</b> public in the privacy section.</div></div>
+                <div class="ha-step"><i>3</i><div>Come back here and add your username. New huges, titanics and gargantuans show up by themselves.</div></div>
+                <p class="ha-note">The game shares your inventory about every 30 minutes (15 with VIP), so a hatch can take that long to appear. The time next to it is the real hatch time.</p>
+                <p class="ha-note">Tip: make Trade History, Booth History and Mail Log public too. Pets you bought or got from someone are then left out.</p>
+                <div class="ha-acts">
+                    <a class="ha-btn stroke" href="https://db.biggames.io/settings" target="_blank" rel="noopener" draggable="false">Open settings</a>
+                    <button class="ha-btn grey stroke" type="button" id="helpClose">Got it</button>
+                </div>
+            </div>
+
+            <a class="close-btn" href="/" aria-label="Close" draggable="false"></a>
+        </div>
+    </div>
+
+    <script src="/avatars.js?v=4"></script>
+    <script>
+        (function () {
+            const API = "https://api.ps99clans.site/api/hatches";
+            const POLL = 30000;          // jak často se ptá na nové hatche (jen když je stránka vidět)
+            const GAP = 1100;            // rozestup, když vyjíždí víc hatchů za sebou
+            const $ = (id) => document.getElementById(id);
+            const list = $("list"), scroll = $("haScroll");
+            const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+            const AV = { size: "48x48", circular: false };
+            const now = () => Math.floor(Date.now() / 1000);
+
+            // ---------- 1 prohlížeč = 1 účet (náhodný klíč, limit hlídá server) ----------
+            let S = {};
+            try { S = JSON.parse(localStorage.getItem("ps99Hatches") || "{}") || {}; } catch (e) {}
+            const save = () => { try { localStorage.setItem("ps99Hatches", JSON.stringify(S)); } catch (e) {} };
+            function device() {
+                if (!/^[a-f0-9]{32}$/.test(S.device || "")) {
+                    S.device = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("");
+                    save();
+                }
+                return S.device;
+            }
+            const post = (action, name) => fetch(API + "/" + action, { method: "POST", body: JSON.stringify({ device: device(), name }) }).then((r) => r.json());
+
+            // ---------- řádek ----------
+            function ago(t) {
+                const s = Math.max(0, now() - t);
+                if (s < 60) return "just now";
+                if (s < 3600) return Math.floor(s / 60) + "m ago";
+                if (s < 86400) return Math.floor(s / 3600) + "h " + Math.floor(s % 3600 / 60) + "m ago";
+                return Math.floor(s / 86400) + "d ago";
+            }
+            function make(h) {
+                const el = document.createElement("div");
+                el.className = "ha-item t" + h.tier;
+                el.dataset.id = h.id;
+                const v = h.pt === 2 ? "rain" : h.pt === 1 ? "gold" : "";
+                const tags = (h.sh ? '<span class="ha-tag shiny">SHINY</span>' : "") + (v === "gold" ? '<span class="ha-tag gold">GOLDEN</span>' : v ? '<span class="ha-tag rain">RAINBOW</span>' : "") + (h.n > 1 ? '<span class="ha-tag">x' + h.n + "</span>" : "");
+                el.innerHTML =
+                    '<div class="ha-row"' + (h.src ? ' title="' + esc(h.src) + '"' : "") + '><div class="ha-pet ' + v + '"><img alt="" draggable="false" src="https://ps99.biggamesapi.io/image/' + esc(h.icon) + '"></div>' +
+                    '<div class="ha-who"><img class="ha-av" alt="" draggable="false" data-avatar-uid="' + h.uid + '" src="' + Avatars.src(h.uid, AV) + '"><span><b>' + esc(h.name) + "</b> " + (h.egg ? "hatched" : "got") + "</span></div>" +
+                    '<div class="ha-name' + (h.pet.length > 27 ? " long" : "") + '"><span class="stroke">' + esc(h.pet) + "</span>" + tags + "</div>" +
+                    '<div class="ha-time" data-t="' + h.created + '"></div>' +
+                    (h.ex > 0 ? '<div class="ha-ex">' + h.ex.toLocaleString("en-US") + " exist</div>" : "") + "</div>";
+                const im = el.querySelector(".ha-pet img");
+                im.onerror = () => { im.style.visibility = "hidden"; };
+                const av = el.querySelector(".ha-av");
+                av.onerror = () => Avatars.broken(av, AV);
+                return el;
+            }
+            function times() {
+                list.querySelectorAll(".ha-time").forEach((e) => { const t = +e.dataset.t; e.textContent = ago(t); e.classList.toggle("old", now() - t > 3600); });
+            }
+            const msg = (big, small) => { list.innerHTML = '<div class="ha-msg">' + big + (small ? "<small>" + small + "</small>" : "") + "</div>"; };
+
+            // ---------- seznam ----------
+            let filter = "", shown = null, queue = [], qTimer = 0, unseen = 0, seq = 0;
+            const url = (fresh) => {
+                const q = filter === "mine" ? "uid=" + S.uid : filter;
+                const p = [q, fresh ? "t=" + Date.now() : ""].filter(Boolean).join("&");
+                return API + (p ? "?" + p : "");
+            };
+            function empty() {
+                if (filter === "mine") msg("No hatches from you yet", "Your next huge will slide in right here.");
+                else if (filter) msg("Nothing here yet", "Someone has to be first.");
+                else msg("No hatches yet", "Add your username above and be the first one on the list.");
+            }
+            function paint(data) {                     // celý seznam (první načtení / změna filtru)
+                clearTimeout(qTimer); qTimer = 0; queue = []; unseen = 0; pill();
+                shown = new Set(data.map((h) => h.id));
+                scroll.scrollTop = 0;
+                if (!data.length) return empty();
+                list.textContent = "";
+                data.forEach((h, i) => { const el = make(h); if (i < 6) { el.classList.add("first"); el.style.setProperty("--i", i); } list.appendChild(el); });
+                times(); Avatars.fill(list, AV);
+            }
+            function pill() { const b = $("newBtn"); b.hidden = !unseen; b.textContent = unseen + (unseen > 1 ? " new hatches ↑" : " new hatch ↑"); }
+            function step() {                          // vyjede jeden nový hatch
+                qTimer = 0;
+                const h = queue.shift();
+                if (!h) return;
+                const m = list.querySelector(".ha-msg"); if (m) m.remove();
+                const el = make(h), away = scroll.scrollTop > 30;
+                if (!away) el.classList.add("in");
+                list.prepend(el);
+                if (away) { scroll.scrollTop += 98; unseen++; pill(); }   // čte níž -> seznam mu neuteče
+                while (list.children.length > 80) list.lastChild.remove();
+                times(); Avatars.fill(el, AV);
+                if (queue.length) qTimer = setTimeout(step, away ? 0 : GAP);
+            }
+            function merge(data) {
+                const ids = new Set(data.map((h) => h.id));
+                const top = data.filter((h) => !shown.has(h.id));
+                // hráč se odebral -> jeho řádky zmizí
+                if (data.length < 60) [...list.querySelectorAll(".ha-item")].forEach((el) => { if (!ids.has(+el.dataset.id)) el.remove(); });
+                queue = queue.filter((h) => ids.has(h.id));
+                top.reverse().forEach((h) => { shown.add(h.id); queue.push(h); });
+                if (queue.length && !qTimer) step();
+                else if (!list.children.length && !queue.length) empty();
+            }
+            async function load(full, fresh) {
+                const my = ++seq;
+                try {
+                    const j = await fetch(url(fresh)).then((r) => r.json());
+                    if (my !== seq) return;            // mezitím se změnil filtr
+                    if (j.status !== "ok") throw 0;
+                    const d = j.day[0] + j.day[1] + j.day[2];
+                    $("sum").textContent = j.players + (j.players === 1 ? " player" : " players") + " · " + d + " in 24h";
+                    if (full || !shown) paint(j.data); else merge(j.data);
+                } catch (e) {
+                    if (my === seq && (full || !shown)) { shown = null; msg("Couldn't load the hatches", "Trying again in a moment."); }
+                }
+            }
+            $("chips").addEventListener("click", (e) => {
+                const b = e.target.closest(".ha-chip");
+                if (!b || b.classList.contains("on")) return;
+                pick(b.dataset.f);
+            });
+            function pick(f, fresh) {
+                filter = f;
+                document.querySelectorAll(".ha-chip").forEach((c) => c.classList.toggle("on", c.dataset.f === f));
+                help(false);
+                load(true, fresh);
+            }
+            $("newBtn").addEventListener("click", () => scroll.scrollTo({ top: 0, behavior: "smooth" }));
+            scroll.addEventListener("scroll", () => { if (unseen && scroll.scrollTop < 30) { unseen = 0; pill(); } }, { passive: true });
+
+            // ---------- návod ----------
+            function help(on, title) { $("help").hidden = !on; list.style.visibility = on ? "hidden" : ""; if (on) $("helpTitle").textContent = title || "How to get on the list"; }
+            document.querySelectorAll("[data-help]").forEach((b) => b.addEventListener("click", () => help($("help").hidden)));
+            $("helpClose").addEventListener("click", () => help(false));
+
+            // ---------- můj účet ----------
+            const HINT = "Add your Roblox username. One account per person.";
+            const ERR = {
+                bad_name: "That doesn't look like a Roblox username.",
+                no_user: "This Roblox username doesn't exist.",
+                not_public: "Your inventory isn't public yet. Follow the steps below.",
+                limit: "Too many accounts from your network. The limit is one per person.",
+                full: "The list is full right now. Try again later.",
+                slow_down: "Slow down a bit and try again.",
+                api_down: "The PS99 API isn't responding. Try again in a minute.",
+            };
+            let me = null;
+            function say(t, err) { $("joinMsg").textContent = t; $("joinMsg").classList.toggle("err", !!err); }
+            function meText() {
+                if (!me) return;
+                const left = Math.max(1, Math.ceil((me.nextAt - now()) / 60));
+                const bad = me.state === "private" || me.state === "none";
+                $("meMsg").classList.toggle("err", bad);
+                $("meMsg").textContent = bad ? "Your inventory is no longer public, so new hatches can't be seen." :
+                    me.state !== "ok" ? "Waiting for the game to share your inventory." :
+                    "Inventory from " + ago(me.snapAt) + " · next check in about " + left + " min";
+            }
+            function setMe(m) {
+                me = m;
+                $("joinBox").hidden = !!m; $("meBox").hidden = !m; $("chipMine").hidden = !m;
+                S.uid = m ? m.uid : 0; save();
+                if (m) {
+                    $("meName").textContent = m.name + " is on the list";
+                    const a = $("meAv"); a.dataset.avatarUid = m.uid; a.src = Avatars.src(m.uid, AV); a.onerror = () => Avatars.broken(a, AV);
+                    Avatars.fill($("meBox"), AV);
+                    meText();
+                }
+            }
+            $("joinBox").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const name = $("joinIn").value.trim();
+                if (!name || $("joinBtn").disabled) return $("joinIn").focus();
+                $("joinBtn").disabled = true; say("Reading your inventory…"); help(false);
+                try {
+                    const j = await post("join", name);
+                    if (j.status === "ok" && j.me) { say(HINT); $("joinIn").value = ""; $("joinIn").blur(); setMe(j.me); load(true, true); }
+                    else { say(ERR[j.code] || ERR.api_down, true); if (j.code === "not_public") help(true, "Your inventory isn't public yet"); }
+                } catch (x) { say(ERR.api_down, true); }
+                $("joinBtn").disabled = false;
+            });
+            $("joinIn").addEventListener("input", () => say(HINT));
+            let sure = 0;
+            $("leaveBtn").addEventListener("click", async () => {
+                const b = $("leaveBtn");
+                if (!sure) { b.textContent = "Sure?"; sure = setTimeout(() => { sure = 0; b.textContent = "Remove"; }, 3000); return; }
+                clearTimeout(sure); sure = 0; b.disabled = true;
+                try {
+                    const j = await post("leave");
+                    if (j.status === "ok") { setMe(null); say(HINT); pick("", true); }
+                } catch (x) {}
+                b.disabled = false; b.textContent = "Remove";
+            });
+            async function checkMe() {
+                if (!S.uid) return;
+                try { const j = await post("me"); if (j.status === "ok") { const had = filter === "mine" && !j.me; setMe(j.me); if (had) pick(""); } } catch (e) {}
+            }
+
+            // ---------- živě ----------
+            let last = 0, meLast = 0;
+            function tick() {
+                if (document.hidden) return;
+                times(); meText();
+                if (Date.now() - last >= POLL) { last = Date.now(); load(false); }
+                if (S.uid && Date.now() - meLast >= 240000) { meLast = Date.now(); checkMe(); }
+            }
+            tick();
+            setInterval(tick, 5000);
+            document.addEventListener("visibilitychange", tick);
+        })();
+
+        function autoFitScreen() {
+            if (window.visualViewport && window.visualViewport.scale > 1.01) return;   // uživatel zoomuje -> nic neměnit
+            const scaler = document.getElementById("appScaler");
+            if (!scaler) return;
+            const winW = document.documentElement.clientWidth, winH = document.documentElement.clientHeight;
+            if (winW >= 1150) { document.body.classList.remove("is-mobile"); scaler.style.transform = winH < 840 ? `scale(${(winH / 840).toFixed(4)})` : "none"; return; }
+            document.body.classList.add("is-mobile");
+            scaler.style.transform = `scale(${Math.min(winW / 1120, winH / 960) * 0.92})`;
+        }
+        window.autoFitScreen = autoFitScreen;
+        window.addEventListener("resize", autoFitScreen);
+        window.addEventListener("orientationchange", autoFitScreen);
+        autoFitScreen();
+    </script>
+
+    <a href="https://forms.gle/2DWB7Hzcv2XZ1PVCA" target="_blank" class="ps99-feedback-btn">
+        FEEDBACK
+    </a>
+
+    <a href="/privacy/" class="privacy-link">Privacy Policy</a>
+    <script src="/scrollbar.js"></script>
+    <script src="/hotbar.js?v=15"></script>
+</body>
+</html>

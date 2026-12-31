@@ -10,13 +10,15 @@
   const BUTTONS = [
     // activeOn – na kterých stránkách je tlačítko "aktivní" (zvětšené, klik nic nedělá)
     { id: "clans",   label: "Clans",   icon: "/images/hotbar/clans.png",  href: "/",
-      activeOn: (p) => !p.startsWith("/compare/") && !p.startsWith("/live-placement/") && !p.startsWith("/overlays/") && !p.startsWith("/programs/") && !p.startsWith("/leaderboards/") }, // všechny stránky klanů
+      activeOn: (p) => !p.startsWith("/compare/") && !p.startsWith("/live-placement/") && !p.startsWith("/overlays/") && !p.startsWith("/programs/") && !p.startsWith("/leaderboards/") && !p.startsWith("/hatches/") }, // všechny stránky klanů
     { id: "compare", label: "Compare", icon: "/images/hotbar/compare.png", href: "/compare/",
       activeOn: (p) => p.startsWith("/compare/") },
     { id: "live",    label: "Live Placement", icon: "/images/hotbar/star.png", href: "/live-placement/",
       activeOn: (p) => p.startsWith("/live-placement/") },
     { id: "leaderboards", label: "Leaderboards", icon: "/images/hotbar/leaderboards.png", href: "/leaderboards/",
       activeOn: (p) => p.startsWith("/leaderboards/") },
+    { id: "hatches", label: "Hatches", icon: "/images/hotbar/hatches.png", href: "/hatches/",
+      activeOn: (p) => p.startsWith("/hatches/") },
     { id: "obs",     label: "OBS Overlays", icon: "/images/hotbar/obs.png", href: "/overlays/",
       activeOn: (p) => p.startsWith("/overlays/") },
     { id: "programs", label: "Useful Programs", icon: "/images/hotbar/programs.png", href: "/programs/",
