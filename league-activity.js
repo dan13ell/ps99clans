@@ -3,7 +3,7 @@
  *  - jedna čára = jeden hráč, všichni ve stejném měřítku
  *  - najetí / ťuknutí na graf ukáže přírůstky všech hráčů v dané hodině
  *  - kliknutí na jméno v legendě nebo na kartu hráče vpravo = jeho vlastní graf + Total / Average / Best / Latest
- *  - bez historie (sezóna se nesledovala) ukáže koláč s podílem hráčů na bodech ligy
+ *  - po konci sezóny zůstává posledních 24 hodin; bez historie je graf prázdný s poznámkou
  *
  * Data: worker /api/league-history?name=LIGA (hodinové vzorky bodů), živé body dává stránka.
  */
@@ -52,14 +52,8 @@
     .la-stats { position: absolute; left: 10px; right: 10px; top: 59px; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
     .la-stats span { display: block; font-size: 12px; line-height: 16px; color: #5F666D; white-space: nowrap; }
     .la-stats strong { display: block; font-size: 22px; line-height: 26px; font-weight: 700 !important; }
-    /* koláč (bez historie) */
-    .la-shares { position: absolute; left: 206px; right: 14px; top: 52px; height: 240px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-    .la-share { display: flex; align-items: center; gap: 8px; }
-    .la-share .la-av { width: 38px; height: 38px; }
-    .la-share div { min-width: 0; }
-    .la-share span { display: block; font-size: 14px; line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .la-share b { display: block; font-size: 19px; line-height: 22px; font-weight: 700 !important; color: var(--c); }
-    .la-note { position: absolute; left: 14px; right: 14px; bottom: 9px; font-size: 13px; line-height: 16px; color: #5F666D; text-align: center; }
+    .la-msg { position: absolute; left: 50px; right: 16px; text-align: center; font-size: 17px; line-height: 21px; font-weight: 700 !important; }
+    .la-msg small { display: block; margin-top: 3px; font-size: 13px; line-height: 17px; font-weight: 600; color: #5F666D; }
     .has-la .member-card { cursor: pointer; }
     `;
     document.head.appendChild(css);
@@ -185,7 +179,7 @@
 
     function render() {
         if (!box) return;
-        const html = !members.length ? "" : bins ? (one != null && bins.gains[one] ? renderOne() : renderAll()) : renderShare();
+        const html = !members.length ? "" : bins ? (one != null && bins.gains[one] ? renderOne() : renderAll()) : renderEmpty();
         box.classList.toggle("is-on", !!html);
         const list = document.getElementById("membersListContainer");
         if (list) list.classList.toggle("has-la", !!bins);
@@ -220,27 +214,20 @@
             ${chart([m], 108, 232)}</div>`;
     }
 
-    // Bez historie: koláč, kolik procent bodů ligy kdo přinesl
-    function renderShare() {
-        const total = sum(members.map(m => m.points));
-        if (!total) return "";
-        const note = loading ? "Loading hourly history..."
-            : league.live ? (league.place > 5000 ? "Hourly history is recorded for the top 5000 leagues" : "Hourly history will show up here soon")
-            : "Hourly history starts with the next league season";
-        const R = 78, C = 2 * Math.PI * R;
-        let acc = 0;
-        const parts = members.filter(m => m.points > 0).map(m => {
-            const f = m.points / total, gap = f < 1 ? 3 : 0;
-            const c = `<circle cx="102" cy="120" r="${R}" fill="none" stroke="${m.color}" stroke-width="42" stroke-dasharray="${Math.max(1, f * C - gap)} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 102 120)"/>`;
-            acc += f;
-            return c;
-        }).join("");
-        return `<div class="la-title">Who scored the points</div>
-            <svg viewBox="0 0 408 240" style="top:52px;height:240px" aria-hidden="true">${parts}</svg>
-            <div class="la-shares">${members.map(m => {
-                const pct = m.points / total * 100;
-                return `<div class="la-share" style="--c:${m.color}">${avatar(m)}<div><span>${esc(m.name)}</span><b>${pct > 0 && pct < 1 ? "&lt;1" : Math.round(pct)}%</b></div></div>`;
-            }).join("")}</div><div class="la-note">${note}</div>`;
+    // Bez historie: stejný graf, jen bez čar, a proč je prázdný
+    function renderEmpty() {
+        const top = 40 + Math.ceil(members.length / 2) * 31, height = 340 - top, T = 12, B = height - 26;
+        const [main, sub] = loading ? ["Loading...", ""]
+            : !league.live ? ["No hourly data for this season", "Tracking starts with the next league season"]
+            : league.place > 5000 ? ["No hourly data", "Only the top 5000 leagues are tracked"]
+            : ["Collecting data...", "The first hours will show up here soon"];
+        const grid = [0, 0.25, 0.5, 0.75, 1].map(f => { const y = B - f * (B - T); return `<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" stroke="${f ? "#E6EAED" : "#AEB6BC"}" stroke-width="1.5"/>`; }).join("");
+        const ticks = [[X0 - 6, "24h ago", "start"], [xAt(6), "18h", "middle"], [xAt(12), "12h", "middle"], [xAt(18), "6h", "middle"], [X1 + 6, league.live ? "NOW" : "END", "end"]]
+            .map(([x, t, a]) => `<text x="${x}" y="${height - 6}" text-anchor="${a}">${t}</text>`).join("");
+        return `<div class="la-title">Points per hour</div>
+            <div class="la-legend">${members.map(m => `<div class="la-leg" style="--c:${m.color}">${avatar(m)}<span>${esc(m.name)}</span></div>`).join("")}</div>
+            <svg viewBox="0 0 408 ${height}" style="top:${top}px;height:${height}px" aria-hidden="true">${grid}<text x="${X0 - 8}" y="${B + 4}" text-anchor="end">0</text>${ticks}</svg>
+            <div class="la-msg" style="top:${top + (T + B) / 2 - 21}px"><span style="background:#FFFFFF;padding:0 8px">${main}</span>${sub ? `<small><span style="background:#FFFFFF;padding:0 8px">${sub}</span></small>` : ""}</div>`;
     }
 
     // ---------- bublina s hodinou ----------
@@ -331,8 +318,8 @@
     }
 
     function refresh() {
-        // historie jiné sezóny, než jakou ukazuje stránka, se nepoužije
-        if (hist && hist.season && league.season && hist.season.id !== league.season) hist = null;
+        // běží nová sezóna → historie té minulé se nepoužije (mezi sezónami zůstává vidět)
+        if (hist && hist.season && league.live && Date.now() / 1000 > hist.season.finish + 600 && league.season && hist.season.id !== league.season) hist = null;
         compute();
         if (bins && one != null && !bins.gains[one]) one = null;
         render();
