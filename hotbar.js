@@ -310,7 +310,14 @@
     window.autoFitScreen = function () { const r = orig.apply(this, arguments); lift(); return r; };
   }
 
-  function init() { build(); lift(); }
+  // zpráva "What's new" v levém dolním rohu (obsah se mění jen ve whatsnew.js)
+  function news() {
+    const s = document.createElement("script");
+    s.src = "/whatsnew.js";
+    document.body.appendChild(s);
+  }
+
+  function init() { build(); lift(); news(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
   window.addEventListener("load", lift);
