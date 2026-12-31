@@ -21,7 +21,7 @@
       activeOn: (p) => p.startsWith("/overlays/") },
     { id: "programs", label: "Useful Programs", icon: "/images/hotbar/programs.png", href: "/programs/",
       activeOn: (p) => p.startsWith("/programs/") },
-    { id: "kofi",    label: "Support me on Ko-fi", icon: "/images/hotbar/kofi.png", href: "https://ko-fi.com/ps99clans", newTab: true },
+    { id: "kofi",    label: "Support me on Ko-fi", icon: "/images/hotbar/kofi.png?v=2", href: "https://ko-fi.com/ps99clans", newTab: true },
     // { id: "discord", label: "Discord", icon: "/images/hotbar/discord.png", badge: "NEW", href: "https://discord.gg/...", newTab: true },
   ];
   // ====================================================
