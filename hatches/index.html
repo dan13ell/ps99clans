@@ -178,6 +178,23 @@
             position: absolute; right: -9px; top: -11px; height: 27px; padding: 0 8px; border-radius: 14px; border: 2.5px solid #FFFFFF; box-shadow: 0 0 0 2.5px #1C2130; z-index: 2;
             background: radial-gradient(circle at 50% 35%, #FF4A6E 0%, #E8164A 70%); color: #FFFFFF; font-size: 13px; line-height: 22px; font-weight: 800 !important; -webkit-text-stroke: 3px #1C2130; paint-order: stroke fill;
         }
+        /* dlouhé karty (All, Huge, Titanic, Gargantuan); My Hatches zůstává ve čtverečkách */
+        .ha-grid.rows { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+        .ha-row { position: relative; flex: 0 0 auto; width: 736px; height: 98px; background: #F7FFFF; border: 4px solid #000000; border-radius: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.044s cubic-bezier(0.1, 0.9, 0.2, 1); }
+        .ha-row:hover { transform: scale(1.008); z-index: 3; }
+        .ha-row:active { transform: scale(0.985); }
+        .ha-row > * { pointer-events: none; }
+        .ha-row.t2 { background: linear-gradient(90deg, #FFE48F 0%, #FFF9E3 62%); }
+        .ha-row.t3 { background: linear-gradient(90deg, #F3B5FF 0%, #FDF0FF 62%); }
+        .ha-row .ha-ic { left: 8px; top: 6px; width: 78px; height: 78px; }
+        .ha-rw { position: absolute; left: 99px; top: 8px; height: 32px; display: flex; align-items: center; gap: 8px; font-size: 21px; line-height: 32px; color: #6B707C; font-weight: 700 !important; white-space: nowrap; }
+        .ha-rw img { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #000000; background: #FFFFFF; object-fit: cover; }
+        .ha-rw b { color: #17181C; font-weight: 700 !important; }
+        .ha-rn { position: absolute; left: 98px; top: 41px; height: 42px; font-size: 32px; line-height: 42px; padding: 0 4px; -webkit-text-stroke-width: 7px; }
+        .ha-rt { position: absolute; right: 14px; top: 9px; font-size: 21px; line-height: 30px; letter-spacing: 0.4px; -webkit-text-stroke-width: 5px; }
+        .ha-rt.hot { color: #8AFCED; }
+        .ha-row .ha-nb { right: auto; left: -9px; }
+        .ha-re { position: absolute; right: 14px; top: 50px; font-size: 17px; line-height: 26px; color: #8E929C; font-weight: 700 !important; white-space: nowrap; }
         .ha-none { width: 736px; padding: 46px 0; text-align: center; font-size: 27px; color: #A9ADB6; }
 
         .ha-up { position: absolute; left: 716px; top: 512px; transform: translateX(-50%); width: 236px; height: 60px; z-index: 965; border: none; cursor: pointer; padding: 0 0 4px; background: url("/images/live-stats-button.png") no-repeat center / 100% 100%; }
@@ -312,7 +329,7 @@
             const EGG = { 1: "15187934902", 2: "14146204107", 3: "15187935439" };   // pravá vajíčka z PS99 podle druhu
             const GIFT = { 1: "15092672146", 2: "15000940153", 3: "117601296319615" };  // pety, co nejsou z vajíčka (eventy, odměny), vyskočí z dárku
             const HOLD = 3200;                 // jak dlouho je nový hatch na banneru, než přijde další
-            const PAGE = 60;
+            const PAGE = 100;
             const $ = (id) => document.getElementById(id);
             const grid = $("grid"), scroll = $("haScroll"), stage = $("stage");
             const AV = { size: "48x48", circular: false };
@@ -371,42 +388,55 @@
             }
             const load1 = (src) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; setTimeout(r, 2500); });
             async function hatch(h) {                  // vajíčko se třese, praskne a vyskočí pet
+                const my = seq0, off = () => my !== seq0;     // přepnutá záložka -> animace končí
                 const egg = $("egg"), src = IMG + (h.egg ? EGG : GIFT)[h.tier];
                 await Promise.all([load1(src), load1(IMG + h.icon)]);
+                if (off()) return;
                 if (calm) return show(h);
                 stage.className = "ha-stage hide t" + h.tier;
                 egg.className = "ha-egg"; egg.src = src; void egg.offsetWidth; egg.classList.add("go");
                 await wait(1400);
+                if (off()) return;
                 const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
                 await wait(110);
+                if (off()) return;
                 show(h, true); stars();
                 await wait(520);
-                egg.className = "ha-egg";
+                if (!off()) egg.className = "ha-egg";
             }
 
             // ---------- karty ----------
-            const byId = new Map();
+            const rows = () => filter !== "mine";      // dlouhé karty všude kromě My Hatches
             function card(h, fresh) {
-                byId.set(h.id, h);
-                const el = document.createElement("div");
-                el.className = "ha-card t" + h.tier; el.dataset.id = h.id;
+                const el = document.createElement("div"), nb = fresh || (seen && h.id > seen) ? '<div class="ha-nb">NEW</div>' : "";
+                const ic = '<img class="ha-ic" alt="" draggable="false" loading="lazy" src="' + IMG + esc(h.icon) + '">';
+                el.dataset.id = h.id;
                 if (h.src) el.title = h.src;
-                el.innerHTML = '<div class="ha-when st" data-t="' + h.created + '"></div>' + (fresh || (seen && h.id > seen) ? '<div class="ha-nb">NEW</div>' : "") +
-                    '<img class="ha-ic" alt="" draggable="false" loading="lazy" src="' + IMG + esc(h.icon) + '">' +
-                    '<div class="ha-va st">' + variant(h) + (h.n > 1 ? "x" + h.n : "") + "</div>" + '<div class="ha-nm"><span class="st">' + petName(h) + "</span></div>" +
-                    '<div class="ha-pl">' + avatar(h.uid) + "<span>" + esc(h.name) + "</span></div>";
+                if (rows()) {
+                    el.className = "ha-row t" + h.tier;
+                    el.innerHTML = ic + '<div class="ha-rw">' + avatar(h.uid) + "<span><b>" + esc(h.name) + "</b> " + (h.egg ? "hatched" : "got") + "</span></div>" +
+                        '<div class="ha-rn st">' + variant(h) + petName(h) + (h.n > 1 ? " x" + h.n : "") + "</div>" +
+                        '<div class="ha-rt ha-time st" data-t="' + h.created + '" data-l="1"></div>' + (h.ex > 0 ? '<div class="ha-re">' + h.ex.toLocaleString("en-US") + " exist</div>" : "") + nb;
+                } else {
+                    el.className = "ha-card t" + h.tier;
+                    el.innerHTML = '<div class="ha-when ha-time st" data-t="' + h.created + '"></div>' + nb + ic +
+                        '<div class="ha-va st">' + variant(h) + (h.n > 1 ? "x" + h.n : "") + "</div>" + '<div class="ha-nm"><span class="st">' + petName(h) + "</span></div>" +
+                        '<div class="ha-pl">' + avatar(h.uid) + "<span>" + esc(h.name) + "</span></div>";
+                }
                 return el;
             }
-            function fitCards(root) {                  // dlouhá jména se zmenší, ať se vejdou na dva řádky
-                (root || grid).querySelectorAll(".ha-nm .st").forEach((n) => { for (let f = 18; f > 12 && n.offsetHeight > 44; f -= 1) { n.style.fontSize = f + "px"; n.style.lineHeight = f + 2 + "px"; } });
-                (root || grid).querySelectorAll(".ha-pl span").forEach((n) => { for (let f = 14; f > 10 && n.scrollWidth > n.clientWidth; f -= 0.5) n.style.fontSize = f + "px"; });
+            function fit(root) {                       // dlouhá jména se zmenší, ať se vejdou
+                root = root || grid;
+                root.querySelectorAll(".ha-nm .st").forEach((n) => { for (let f = 18; f > 12 && n.offsetHeight > 44; f -= 1) { n.style.fontSize = f + "px"; n.style.lineHeight = f + 2 + "px"; } });
+                root.querySelectorAll(".ha-pl span").forEach((n) => { for (let f = 14; f > 10 && n.scrollWidth > n.clientWidth; f -= 0.5) n.style.fontSize = f + "px"; });
+                root.querySelectorAll(".ha-rn").forEach((n) => { for (let f = 31; f > 18 && n.offsetWidth > 500; f -= 1) n.style.fontSize = f + "px"; });
             }
             function times() {
-                grid.querySelectorAll(".ha-when").forEach((e) => { const t = +e.dataset.t; e.textContent = short(t); e.classList.toggle("hot", now() - t < 3600); });
+                grid.querySelectorAll(".ha-time").forEach((e) => { const t = +e.dataset.t; e.textContent = e.dataset.l ? ago(t) : short(t); e.classList.toggle("hot", now() - t < 3600); });
                 if (onStage && $("stT")) $("stT").textContent = ago(onStage.created);
             }
             grid.addEventListener("click", (e) => {
-                const c = e.target.closest(".ha-card"), h = c && byId.get(+c.dataset.id);
+                const c = e.target.closest("[data-id]"), h = c && all.get(+c.dataset.id);
                 if (!h || busy) return;
                 show(h, true); scroll.scrollTo({ top: 0, behavior: "smooth" });
             });
@@ -416,36 +446,61 @@
                 const none = grid.querySelector(".ha-none"); if (none) none.remove();
                 const away = scroll.scrollTop > 60, olds = [...grid.children].slice(0, 12), a = olds.map((e) => [e.offsetLeft, e.offsetTop]);
                 const h0 = grid.offsetHeight, el = card(h, true);
-                grid.prepend(el); avatars(el); times(); fitCards(el);
+                grid.prepend(el); avatars(el); times(); fit(el);
                 if (away) { scroll.scrollTop += grid.offsetHeight - h0; unseen++; up(); return; }
                 if (calm) return;
                 const ez = "cubic-bezier(0.2, 0.9, 0.25, 1)";
                 olds.forEach((e, i) => { const x = a[i][0] - e.offsetLeft, y = a[i][1] - e.offsetTop; if (x || y) e.animate([{ transform: "translate(" + x + "px," + y + "px)" }, { transform: "none" }], { duration: 420, easing: ez }); });
                 el.style.zIndex = 5;
-                el.animate([{ transform: "translate(12px,-222px) scale(0.75)", opacity: 0 }, { transform: "translate(10px,-190px) scale(0.85) rotate(-5deg)", opacity: 1, offset: 0.25 }, { transform: "none", opacity: 1 }], { duration: 620, easing: ez }).onfinish = () => { el.style.zIndex = ""; };
+                el.animate([{ transform: rows() ? "translate(0,-150px) scale(0.6)" : "translate(12px,-222px) scale(0.75)", opacity: 0 }, { transform: rows() ? "translate(0,-120px) scale(0.75) rotate(-2deg)" : "translate(10px,-190px) scale(0.85) rotate(-5deg)", opacity: 1, offset: 0.25 }, { transform: "none", opacity: 1 }], { duration: 620, easing: ez }).onfinish = () => { el.style.zIndex = ""; };
             }
 
             // ---------- seznam ----------
-            let filter = "", shown = null, queue = [], busy = false, unseen = 0, seq = 0, more = false, loading = false, timer = 0;
-            const url = (extra) => { const q = [filter === "mine" ? "uid=" + S.uid : filter, extra].filter(Boolean).join("&"); return API + (q ? "?" + q : ""); };
-            const get = (extra) => fetch(url(extra)).then((r) => r.json()).then((j) => { if (j.status !== "ok") throw 0; return j; });
+            // Jeden společný seznam pro všechny záložky. Přepnutí jen filtruje, nic se nestahuje a záložky se nemůžou rozejít.
+            const all = new Map();             // id -> hatch
+            const done = {};                   // filtr -> true, když už starší nejsou
+            let filter = "", loaded = false, queue = [], busy = false, unseen = 0, seq = 0, seq0 = 0, loading = false, timer = 0, due = 0;
+            const fits = (h, f) => (f === "mine" ? h.uid === S.uid : !f || h.tier === +f.slice(5));
+            const order = (a, b) => b.at - a.at || b.created - a.created || b.id - a.id;
+            const view = () => [...all.values()].filter((h) => fits(h, filter)).sort(order);
+            const get = (q) => fetch(API + (q ? "?" + q : "")).then((r) => r.json()).then((j) => { if (j.status !== "ok") throw 0; return j; });
             function none(t) { grid.innerHTML = '<div class="ha-none">' + t + "</div>"; }
             function empty() {
-                onStage = null; stage.className = "ha-stage hide t2";
-                const e = $("egg"); e.className = "ha-egg"; e.src = IMG + EGG[1]; e.style.opacity = 1;
+                onStage = null; stage.className = "ha-stage hide t" + (filter.slice(0, 4) === "tier" ? filter.slice(5) : 2);
+                const e = $("egg"); e.className = "ha-egg"; e.src = IMG + (EGG[+filter.slice(5)] || EGG[1]); e.style.opacity = 1;
                 none(filter === "mine" ? "Your next huge will hatch right here!" : filter ? "Nobody has hatched one yet!" : "No hatches yet. Be the first one!");
             }
-            function mark(data) { const m = Math.max(S.last || 0, ...data.map((h) => h.id)); if (m !== S.last) { S.last = m; save(); } }
-            function paint(j) {
-                queue = []; unseen = 0; up(); byId.clear(); $("egg").style.opacity = "";
-                shown = new Set(j.data.map((h) => h.id)); more = j.data.length === PAGE;
-                scroll.scrollTop = 0; grid.textContent = "";
-                if (!j.data.length) return empty();
-                j.data.forEach((h) => grid.appendChild(card(h)));
-                fitCards(); avatars(grid); times();
-                if (seen && !filter && j.data[0].id > seen && !busy) { busy = true; hatch(j.data[0]).then(() => { busy = false; run(); }); }
-                else show(j.data[0], true);
-                mark(j.data);
+            function mark() { const m = Math.max(S.last || 0, ...all.keys()); if (m !== S.last) { S.last = m; save(); } }
+            function add(list) {
+                const f = document.createDocumentFragment();
+                list.forEach((h) => f.appendChild(card(h)));
+                grid.appendChild(f); fit(); avatars(grid); times();
+            }
+            function paint(first) {
+                seq0++; queue = []; unseen = 0; up(); $("egg").style.opacity = ""; $("egg").className = "ha-egg"; $("flash").classList.remove("go");
+                scroll.scrollTop = 0; grid.textContent = ""; grid.classList.toggle("rows", rows());
+                const list = view();
+                if (list.length) {
+                    add(list);
+                    if (first && seen && list[0].id > seen && !busy) { busy = true; hatch(list[0]).then(() => { busy = false; run(); }); }
+                    else show(list[0], true);
+                } else empty();
+                if (list.length < 8) older();
+            }
+            async function older() {                   // starší hatche pro otevřenou záložku
+                const f = filter, my = seq0;
+                if (loading || done[""] || done[f] || !all.size || (f === "mine" && !S.uid)) return;
+                loading = true;
+                try {
+                    const l = view().pop() || [...all.values()].sort(order)[0];
+                    const j = await get((f === "mine" ? "uid=" + S.uid + "&" : f ? f + "&" : "") + "before=" + l.at + "." + l.created + "." + l.id);
+                    if (j.data.length < PAGE) done[f] = true;
+                    const news = j.data.filter((h) => !all.has(h.id));
+                    news.forEach((h) => all.set(h.id, h));
+                    if (my === seq0 && news.length) { if (grid.querySelector(".ha-none")) { loading = false; return paint(); } add(news); }
+                } catch (e) {}
+                loading = false;
+                if (my !== seq0 && view().length < 8) older();
             }
             async function run() {                     // fronta nových hatchů
                 if (busy) return;
@@ -454,70 +509,58 @@
                     const h = queue.shift(), my = seq0;
                     $("egg").style.opacity = "";
                     if (queue.length < 6 && !document.hidden) await hatch(h); else show(h);   // moc najednou -> starší jen přidat
-                    if (my !== seq0) break;
+                    if (my !== seq0) continue;             // záložka se mezitím překreslila i s ním
                     drop(h);
                     if (queue.length) await wait(queue.length < 6 ? HOLD : 0);
                 }
                 busy = false;
             }
-            let seq0 = 0;
-            function merge(j) {
-                const ids = new Set(j.data.map((h) => h.id));
-                if (j.data.length < PAGE) [...grid.querySelectorAll(".ha-card")].forEach((el) => { if (!ids.has(+el.dataset.id)) el.remove(); });   // hráč se odebral
-                queue = queue.filter((h) => ids.has(h.id));
-                j.data.filter((h) => !shown.has(h.id)).reverse().forEach((h) => { shown.add(h.id); queue.push(h); });
-                mark(j.data);
-                if (!grid.children.length && !queue.length) empty();
-                run();
-            }
-            async function load(full, extra) {
-                const my = ++seq; if (full) seq0++;
+            async function load(extra, full) {
+                const my = ++seq;
                 clearTimeout(timer);
                 let next = 90;
                 try {
                     const j = await get(extra);
                     if (my !== seq) return;
-                    const d = j.day[0] + j.day[1] + j.day[2];
+                    const d = j.day[0] + j.day[1] + j.day[2], ids = new Set(j.data.map((h) => h.id)), end = j.data.length < PAGE ? null : j.data[j.data.length - 1];
                     $("info").innerHTML = "<b>" + j.players + "</b> " + (j.players === 1 ? "player" : "players") + " · <b>" + d + "</b> hatched today";
-                    if (full || !shown) paint(j); else merge(j);
+                    // kdo se odebral, zmizí i s hatchi
+                    all.forEach((h, id) => { if (!ids.has(id) && (!end || order(h, end) < 0)) { all.delete(id); const el = grid.querySelector('[data-id="' + id + '"]'); if (el) el.remove(); } });
+                    const news = j.data.filter((h) => !all.has(h.id));
+                    news.forEach((h) => all.set(h.id, h));
+                    done[""] = done[""] || !end;
+                    if (full || !loaded) { const first = !loaded; loaded = true; paint(first); }
+                    else {
+                        queue = queue.filter((h) => all.has(h.id)).concat(news.filter((h) => fits(h, filter)).reverse());
+                        if (!queue.length && !grid.children.length) empty();
+                        run();
+                    }
+                    mark();
                     next = j.next || 200;
                 } catch (e) {
                     if (my !== seq) return;
-                    if (full || !shown) { shown = null; none("Couldn't load the hatches, trying again soon."); }
+                    if (!loaded) none("Couldn't load the hatches, trying again soon.");
                 }
                 due = Date.now() + (next + Math.random() * 12) * 1000;
                 timer = setTimeout(tick, due - Date.now());
             }
             // server řekne, kdy má smysl se zase zeptat (po dalším skenu); na skryté záložce se neptá vůbec
-            let due = 0;
-            function tick() { if (!document.hidden && Date.now() >= due - 500) { load(false); checkMe(); } }
+            function tick() { if (!document.hidden && Date.now() >= due - 500) { load(); checkMe(); } }
             document.addEventListener("visibilitychange", () => { if (!document.hidden) { times(); tick(); } });
             setInterval(() => { if (!document.hidden) { times(); meText(); } }, 20000);
 
-            scroll.addEventListener("scroll", async () => {
+            scroll.addEventListener("scroll", () => {
                 if (unseen && scroll.scrollTop < 60) { unseen = 0; up(); }
-                if (!more || loading || scroll.scrollTop + 900 < scroll.scrollHeight) return;
-                loading = true;
-                const l = byId.get(+grid.lastElementChild.dataset.id), my = seq0;
-                try {
-                    const j = await get("before=" + l.at + "." + l.created + "." + l.id);
-                    if (my === seq0) {
-                        more = j.data.length === PAGE;
-                        const f = document.createDocumentFragment();
-                        j.data.forEach((h) => { if (!shown.has(h.id)) { shown.add(h.id); f.appendChild(card(h)); } });
-                        grid.appendChild(f); fitCards(); avatars(grid); times();
-                    }
-                } catch (e) {}
-                loading = false;
+                if (scroll.scrollTop + 900 > scroll.scrollHeight) older();
             }, { passive: true });
             function up() { $("upBtn").hidden = !unseen; $("upBtn").firstChild.textContent = unseen + (unseen > 1 ? " new hatches" : " new hatch"); }
             $("upBtn").addEventListener("click", () => scroll.scrollTo({ top: 0, behavior: "smooth" }));
 
             $("side").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b && !b.classList.contains("is-active")) pick(b.dataset.f); });
-            function pick(f, extra) {
+            function pick(f) {
                 filter = f;
                 document.querySelectorAll("#side [data-f]").forEach((c) => c.classList.toggle("is-active", c.dataset.f === f));
-                load(true, extra);
+                if (loaded) paint();
             }
 
             // ---------- návod a hlášky ----------
@@ -557,7 +600,7 @@
                 b.disabled = true; b.firstChild.textContent = "...";
                 try {
                     const j = await post("join", name);
-                    if (j.status === "ok" && j.me) { $("joinIn").value = ""; $("joinIn").blur(); setMe(j.me); toast("You're on the list!"); load(true, "t=" + Date.now()); }
+                    if (j.status === "ok" && j.me) { $("joinIn").value = ""; $("joinIn").blur(); setMe(j.me); toast("You're on the list!"); load("t=" + Date.now(), true); }
                     else if (j.code === "not_public") help(true, "Not public yet!");
                     else toast(ERR[j.code] || ERR.api_down, true);
                 } catch (x) { toast(ERR.api_down, true); }
@@ -568,17 +611,17 @@
                 const b = $("leaveBtn"), t = b.firstChild;
                 if (!sure) { t.textContent = "Sure?"; sure = setTimeout(() => { sure = 0; t.textContent = "Remove"; }, 3000); return; }
                 clearTimeout(sure); sure = 0; b.disabled = true;
-                try { const j = await post("leave"); if (j.status === "ok") { setMe(null); pick("", "t=" + Date.now()); } } catch (x) {}
+                try { const j = await post("leave"); if (j.status === "ok") { setMe(null); pick(""); load("t=" + Date.now(), true); } } catch (x) {}
                 b.disabled = false; t.textContent = "Remove";
             });
             let meAt = 0;
             async function checkMe() {                 // vlastní stav jen při otevření a po dalším skenu
                 if (!S.uid || Date.now() - meAt < 300000 || (me && now() < me.nextAt + 200)) return;
                 meAt = Date.now();
-                try { const j = await post("me"); if (j.status === "ok") { const gone = filter === "mine" && !j.me; setMe(j.me); if (gone) pick(""); } } catch (e) {}
+                try { const j = await post("me"); if (j.status === "ok") { const gone = filter === "mine" && !j.me; setMe(j.me); if (gone) pick(""); if (j.scan) setTimeout(() => load("t=" + Date.now()), 7000); } } catch (e) {}
             }
 
-            load(true); checkMe();
+            load(); checkMe();
         })();
 
         function autoFitScreen() {
