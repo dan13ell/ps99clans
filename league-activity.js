@@ -1,10 +1,9 @@
-/* Detail ligy: aktivita hráčů za posledních 24 hodin ("LED ekvalizér").
+/* Detail ligy: aktivita hráčů za posledních 24 hodin (čárový graf bodů za hodinu).
  *
- *  - každý hráč má svou stopu: 24 sloupců = 24 hodin, výška = body získané za hodinu
- *  - všechny stopy mají stejné měřítko, takže jde porovnat, kdo kdy hrál
- *  - najetí / ťuknutí na hodinu ukáže přírůstky všech hráčů v té hodině
- *  - kliknutí na stopu nebo na kartu hráče vpravo = velký graf + Total / Average / Best / Latest
- *  - bez historie (sezóna se nesledovala) ukáže podíl hráčů na bodech ligy
+ *  - jedna čára = jeden hráč, všichni ve stejném měřítku
+ *  - najetí / ťuknutí na graf ukáže přírůstky všech hráčů v dané hodině
+ *  - kliknutí na jméno v legendě nebo na kartu hráče vpravo = jeho vlastní graf + Total / Average / Best / Latest
+ *  - bez historie (sezóna se nesledovala) ukáže koláč s podílem hráčů na bodech ligy
  *
  * Data: worker /api/league-history?name=LIGA (hodinové vzorky bodů), živé body dává stránka.
  */
@@ -13,63 +12,54 @@
 
     const API = "https://api.ps99clans.site";
     const HOURS = 24, H = 3600;
-    const COLORS = ["#5FE3FF", "#FFD04A", "#FF7DB8", "#6CF08F"];
+    const COLORS = ["#1C8FE3", "#F08A00", "#E23B8E", "#1FA64A"];
     const AV = { size: "180x180", circular: true };
 
     const css = document.createElement("style");
     css.textContent = `
     .la { position: absolute; left: 338px; top: 204px; width: 416px; height: 350px; z-index: 925; display: none;
-          background: #1B2338; border: 4px solid #000000; border-radius: 14px; box-shadow: inset 0 0 0 2px #33405F; color: #FFFFFF; }
+          background: #FFFFFF; border: 4px solid #000000; border-radius: 12px; color: #262C2D; }
     .la.is-on { display: block; }
-    .la-title { position: absolute; left: 14px; top: 8px; font-size: 19px; line-height: 24px; font-weight: 700 !important; }
-    .la-sum { position: absolute; right: 14px; top: 8px; font-size: 17px; line-height: 24px; font-weight: 700 !important; color: #C6D2EE; }
-    .la-body { position: absolute; left: 0; right: 0; top: 36px; bottom: 26px; display: flex; flex-direction: column; }
-    .la-lane { position: relative; flex: 1 1 0; max-height: 72px; min-height: 0; width: 100%; background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .la-lane:hover { background: rgba(255,255,255,0.05); }
-    .la-lane:focus-visible, .la-back:focus-visible { outline: 3px solid #FFFFFF; outline-offset: -3px; }
-    .la-lane + .la-lane::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: rgba(255,255,255,0.10); }
-    .la-av { position: absolute; left: 12px; top: 50%; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%; border: 3px solid var(--c); background: #FFFFFF; object-fit: cover; }
-    .la-name { position: absolute; left: 64px; top: 5px; max-width: 220px; font-size: 14px; line-height: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .la-gain { position: absolute; right: 14px; top: 3px; font-size: 18px; line-height: 21px; font-weight: 700 !important; color: var(--c); }
-    .la-eq { position: absolute; left: 64px; right: 14px; bottom: 6px; top: 26px; display: grid; grid-template-columns: repeat(24, 1fr); column-gap: 3px; }
-    .la-col { position: relative; }
-    .la-col i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 1.5px;
-                /* dílky LED: 6 px svítí, 2 px mezera */
-                background: repeating-linear-gradient(to top, var(--c) 0 6px, transparent 6px 8px); }
-    .la-col.is-zero i { height: 3px; background: rgba(255,255,255,0.22); }
-    .la-col.is-none i { height: 3px; left: 35%; right: 35%; background: rgba(255,255,255,0.12); }
-    .la-col.is-now i { opacity: 0.6; }
-    .la-col.is-hot::before { content: ""; position: absolute; left: -1.5px; right: -1.5px; top: -4px; bottom: -4px; background: rgba(255,255,255,0.17); border-radius: 3px; }
-    .la-axis { position: absolute; left: 64px; right: 14px; bottom: 6px; height: 15px; font-size: 12px; line-height: 15px; color: #A9B7D8; }
-    .la-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-    .la-axis span:first-child { transform: none; }
-    .la-axis span:last-child { transform: translateX(-100%); color: #FFFFFF; }
-    .la-tip { position: absolute; z-index: 5; display: none; pointer-events: none; background: #FFFFFF; color: #262C2D; border: 3px solid #000000; border-radius: 9px; padding: 5px 10px 6px; white-space: nowrap; }
-    .la-tip b { display: block; font-size: 13px; line-height: 17px; font-weight: 700 !important; color: #5A6270; }
+    .la-title { position: absolute; left: 14px; top: 7px; font-size: 19px; line-height: 24px; font-weight: 700 !important; }
+    .la-sum { position: absolute; right: 14px; top: 7px; font-size: 16px; line-height: 24px; font-weight: 700 !important; color: #5F666D; }
+    .la button { background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .la button:focus-visible { outline: 3px solid #1C8FE3; outline-offset: 1px; }
+    .la-av { border-radius: 50%; border: 2.5px solid var(--c); background: #FFFFFF; object-fit: cover; flex: none; }
+    /* legenda */
+    .la-legend { position: absolute; left: 10px; right: 10px; top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+    .la-leg { display: flex; align-items: center; gap: 6px; height: 29px; min-width: 0; padding: 0 5px !important; border-radius: 8px; font-size: 14px; }
+    button.la-leg:hover { background: #EAF6FF !important; }
+    .la-leg .la-av { width: 25px; height: 25px; }
+    .la-leg span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .la-leg b { font-weight: 700 !important; color: var(--c); white-space: nowrap; }
+    /* graf */
+    .la svg { position: absolute; left: 0; width: 408px; overflow: visible; display: block; }
+    .la svg text { font-size: 12px; font-weight: 600; fill: #5F666D; }
+    .la svg .la-ln { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.12s; }
+    .la.is-dim .la-ser { opacity: 0.16; }
+    .la.is-dim .la-ser.is-top { opacity: 1; }
+    .la-tip { position: absolute; z-index: 5; display: none; pointer-events: none; background: #FFFFFF; border: 2.5px solid #000000; border-radius: 8px; padding: 4px 9px 5px; white-space: nowrap; }
+    .la-tip b { display: block; font-size: 13px; line-height: 17px; font-weight: 700 !important; color: #5F666D; }
     .la-tip div { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 18px; }
-    .la-tip div u { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #000000; background: var(--c); flex: none; }
+    .la-tip div u { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
     .la-tip div em { font-style: normal; margin-left: auto; padding-left: 12px; font-weight: 700 !important; }
-    /* velký graf jednoho hráče */
-    .la-back { position: absolute; right: 12px; top: 9px; height: 30px; padding: 0 12px; font-size: 15px; font-weight: 700 !important; color: #262C2D; background: #FFFFFF; border: 3px solid #000000; border-radius: 9px; cursor: pointer; }
-    .la-back:hover { background: #DDF8FF; }
-    .la-one .la-av { left: 14px; top: 9px; margin: 0; }
-    .la-one .la-name { left: 68px; top: 9px; font-size: 19px; line-height: 23px; max-width: 220px; }
-    .la-sub { position: absolute; left: 68px; top: 33px; font-size: 13px; line-height: 17px; color: #A9B7D8; }
-    .la-stats { position: absolute; left: 14px; right: 14px; top: 62px; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
-    .la-stats span { display: block; font-size: 12px; line-height: 16px; color: #A9B7D8; white-space: nowrap; }
-    .la-stats strong { display: block; font-size: 23px; line-height: 27px; font-weight: 700 !important; }
-    .la-big { position: absolute; left: 0; right: 0; top: 120px; bottom: 26px; }
-    .la-big .la-eq { left: 54px; top: 4px; bottom: 6px; }
-    .la-grid { position: absolute; left: 54px; right: 14px; height: 0; border-top: 1px solid rgba(255,255,255,0.13); }
-    .la-grid span { position: absolute; right: 100%; margin-right: 7px; top: -8px; font-size: 12px; line-height: 15px; color: #A9B7D8; white-space: nowrap; }
-    .la-grid.is-avg { border-top: 2px dashed rgba(255,255,255,0.7); z-index: 2; pointer-events: none; }
-    .la.is-one .la-axis { left: 54px; }
-    /* podíl na bodech (bez historie) */
-    .la-share { position: absolute; left: 64px; right: 14px; bottom: 16px; height: 20px; background: repeating-linear-gradient(to right, rgba(255,255,255,0.13) 0 8px, transparent 8px 11px); }
-    .la-share i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(to right, var(--c) 0 8px, transparent 8px 11px); }
-    .la-note { position: absolute; left: 14px; right: 14px; bottom: 6px; font-size: 13px; line-height: 16px; color: #C6D2EE; text-align: center; }
-    .la.is-static .la-lane { cursor: default; }
-    .la.is-static .la-lane:hover { background: none; }
+    /* jeden hráč */
+    .la button.la-back { position: absolute; right: 11px; top: 9px; height: 30px; padding: 0 12px; font-size: 15px; font-weight: 700 !important; background: #FFFFFF; border: 2.5px solid #000000; border-radius: 9px; }
+    .la button.la-back:hover { background: #EAF6FF; }
+    .la-one > .la-av { position: absolute; left: 12px; top: 8px; width: 44px; height: 44px; }
+    .la-name { position: absolute; left: 66px; top: 8px; max-width: 218px; font-size: 19px; line-height: 23px; font-weight: 700 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .la-sub { position: absolute; left: 66px; top: 31px; font-size: 13px; line-height: 17px; color: #5F666D; }
+    .la-stats { position: absolute; left: 10px; right: 10px; top: 59px; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+    .la-stats span { display: block; font-size: 12px; line-height: 16px; color: #5F666D; white-space: nowrap; }
+    .la-stats strong { display: block; font-size: 22px; line-height: 26px; font-weight: 700 !important; }
+    /* koláč (bez historie) */
+    .la-shares { position: absolute; left: 206px; right: 14px; top: 52px; height: 240px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .la-share { display: flex; align-items: center; gap: 8px; }
+    .la-share .la-av { width: 38px; height: 38px; }
+    .la-share div { min-width: 0; }
+    .la-share span { display: block; font-size: 14px; line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .la-share b { display: block; font-size: 19px; line-height: 22px; font-weight: 700 !important; color: var(--c); }
+    .la-note { position: absolute; left: 14px; right: 14px; bottom: 9px; font-size: 13px; line-height: 16px; color: #5F666D; text-align: center; }
     .has-la .member-card { cursor: pointer; }
     `;
     document.head.appendChild(css);
@@ -107,9 +97,8 @@
         const live = now < finish;
         const samples = hist.samples.map(r => r.slice()), users = hist.users.slice();
         const lastT = samples[samples.length - 1][0];
-        // aktuální body ze stránky = poslední (nedokončená) hodina
-        const tail = Math.min(now, finish);
-        const partial = live && tail - lastT > 120;
+        // nedokončená hodina se nekreslí (čára by na konci vždycky spadla); po konci sezóny se doplní konečné body
+        const tail = live ? lastT : finish;
         members.forEach(m => { if (!users.includes(m.uid)) { users.push(m.uid); samples.forEach(r => r.push(0)); } });
         if (tail > lastT) samples.push([tail, ...users.map((u, i) => {
             const m = members.find(x => x.uid === u);
@@ -117,10 +106,8 @@
         })]);
         if (samples.length < 2) return;
         const edges = [];
-        const end = partial ? lastT : samples[samples.length - 1][0];
-        const n = partial ? HOURS - 1 : HOURS;
-        for (let i = n; i >= 0; i--) edges.push(end - i * H);
-        if (partial) edges.push(tail);
+        const end = samples[samples.length - 1][0];
+        for (let i = HOURS; i >= 0; i--) edges.push(end - i * H);
         const gains = {};
         members.forEach(m => {
             const k = users.indexOf(m.uid) + 1;
@@ -129,32 +116,77 @@
                 return a == null || b == null ? null : Math.max(0, Math.round(b - a));
             });
         });
-        bins = { edges, gains, partial, live };
+        bins = { edges, gains, live };
     }
 
     const known = uid => bins.gains[uid].filter(g => g != null);
     const sum = a => a.reduce((x, y) => x + y, 0);
 
     // ---------- vykreslení ----------
-    // sloupce se zaokrouhlují na celé LED dílky, i nejmenší přírůstek má aspoň jeden
-    function eq(uid, max, px) {
-        const leds = Math.floor((px + 2) / 8);
-        return `<div class="la-eq">${bins.gains[uid].map((g, i) => {
-            const now = bins.partial && i === HOURS - 1 ? " is-now" : "";
-            if (g == null) return `<div class="la-col is-none" data-i="${i}"><i></i></div>`;
-            if (g === 0) return `<div class="la-col is-zero" data-i="${i}"><i></i></div>`;
-            return `<div class="la-col${now}" data-i="${i}"><i style="height:${Math.max(1, Math.round(g / max * leds)) * 8 - 2}px"></i></div>`;
-        }).join("")}</div>`;
+    const X0 = 50, X1 = 392;                       // okraje grafu (vlevo popisky osy Y)
+    let geo = null;                                // geometrie vykresleného grafu pro bublinu
+    const avatar = m => `<img class="la-av" data-avatar-uid="${m.uid}" src="${Avatars.src(m.uid, AV)}" alt="" draggable="false" style="--c:${m.color}">`;
+    const xAt = i => X0 + i * (X1 - X0) / (HOURS - 1);
+
+    // hladká čára, která nikdy nepřestřelí pod nulu ani nad hodnotu (monotónní křivka)
+    function curve(p) {
+        if (p.length < 2) return "";
+        const n = p.length, d = [], m = [];
+        for (let i = 0; i < n - 1; i++) d.push((p[i + 1].y - p[i].y) / (p[i + 1].x - p[i].x));
+        for (let i = 0; i < n; i++) {
+            if (i === 0) m.push(d[0]); else if (i === n - 1) m.push(d[n - 2]);
+            else m.push(d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+        }
+        let out = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+        for (let i = 0; i < n - 1; i++) {
+            const h = (p[i + 1].x - p[i].x) / 3;
+            out += `C${(p[i].x + h).toFixed(1)} ${(p[i].y + m[i] * h).toFixed(1)} ${(p[i + 1].x - h).toFixed(1)} ${(p[i + 1].y - m[i + 1] * h).toFixed(1)} ${p[i + 1].x.toFixed(1)} ${p[i + 1].y.toFixed(1)}`;
+        }
+        return out;
     }
-    const axis = () => `<div class="la-axis"><span style="left:0">24h ago</span><span style="left:25%">18h</span><span style="left:50%">12h</span><span style="left:75%">6h</span><span style="left:100%">${bins.live ? "NOW" : "END"}</span></div>`;
-    const avatar = m => `<img class="la-av" data-avatar-uid="${m.uid}" src="${Avatars.src(m.uid, AV)}" alt="" draggable="false">`;
+
+    function chart(list, top, height) {
+        const T = 12, B = height - 26;             // horní a dolní okraj kreslicí plochy
+        const max = niceMax(Math.max(1, ...list.map(m => Math.max(0, ...known(m.uid)))));
+        const yAt = v => B - v / max * (B - T);
+        const single = list.length === 1;
+        geo = { top, T, B, yAt, list };
+        let o = "";
+        [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+            const y = yAt(max * f);
+            o += `<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" stroke="${f ? "#E6EAED" : "#AEB6BC"}" stroke-width="1.5"/><text x="${X0 - 8}" y="${y + 4}" text-anchor="end">${short(max * f)}</text>`;
+        });
+        [[0, "24h ago", "start"], [6, "18h", "middle"], [12, "12h", "middle"], [18, "6h", "middle"], [23, bins.live ? "NOW" : "END", "end"]].forEach(([i, t, a]) => {
+            o += `<text x="${a === "start" ? X0 - 6 : a === "end" ? X1 + 6 : xAt(i)}" y="${height - 6}" text-anchor="${a}">${t}</text>`;
+        });
+        list.forEach(m => {
+            // souvislé úseky; hodiny, kdy se liga ještě nesledovala, zůstanou prázdné
+            const segs = []; let cur = [];
+            bins.gains[m.uid].forEach((g, i) => { if (g == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push({ x: xAt(i), y: yAt(g) }); });
+            if (cur.length) segs.push(cur);
+            o += `<g class="la-ser" data-uid="${m.uid}">`;
+            segs.forEach(p => {
+                const d = curve(p), last = p[p.length - 1];
+                if (d && single) {
+                    o += `<path d="${d}L${last.x} ${B}L${p[0].x} ${B}Z" fill="${m.color}" fill-opacity="0.16"/>`;
+                }
+                if (d) o += `<path class="la-ln" d="${d}" stroke="${m.color}" stroke-width="${single ? 4 : 3}"/>`;
+                if (single) p.forEach(q => { o += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3" fill="#FFFFFF" stroke="${m.color}" stroke-width="2"/>`; });
+                else o += `<circle cx="${last.x}" cy="${last.y.toFixed(1)}" r="4" fill="${m.color}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+            });
+            o += "</g>";
+        });
+        if (single) {
+            const k = known(list[0].uid), avg = k.length ? sum(k) / k.length : 0;
+            if (avg) o += `<line x1="${X0}" x2="${X1}" y1="${yAt(avg)}" y2="${yAt(avg)}" stroke="#262C2D" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 5"/>`;
+        }
+        return `<svg viewBox="0 0 408 ${height}" style="top:${top}px;height:${height}px" aria-hidden="true">${o}<g class="la-hover"></g></svg>`;
+    }
 
     function render() {
         if (!box) return;
         const html = !members.length ? "" : bins ? (one != null && bins.gains[one] ? renderOne() : renderAll()) : renderShare();
         box.classList.toggle("is-on", !!html);
-        box.classList.toggle("is-one", !!bins && one != null);
-        box.classList.toggle("is-static", !bins);
         const list = document.getElementById("membersListContainer");
         if (list) list.classList.toggle("has-la", !!bins);
         if (box.__html === html) return;
@@ -167,74 +199,86 @@
     }
 
     function renderAll() {
-        const max = Math.max(1, ...members.map(m => Math.max(0, ...known(m.uid))));
         const total = sum(members.map(m => sum(known(m.uid))));
         const hours = Math.max(...members.map(m => known(m.uid).length));
-        const laneH = Math.min(72, 280 / members.length);
-        return `<div class="la-title">${bins.live ? "Last" : "Final"} ${hours === 1 ? "hour" : `${hours} hours`}</div>
-            <div class="la-sum">League +${short(total)}</div>
-            <div class="la-body">${members.map(m => `<button type="button" class="la-lane" data-uid="${m.uid}" style="--c:${m.color}" aria-label="${esc(m.name)}, show hourly points">
-                ${avatar(m)}<div class="la-name">@${esc(m.name)}</div><div class="la-gain">+${short(sum(known(m.uid)))}</div>${eq(m.uid, max, laneH - 32)}</button>`).join("")}</div>${axis()}`;
+        const top = 40 + Math.ceil(members.length / 2) * 31;
+        return `<div class="la-title">Points per hour</div>
+            <div class="la-sum">+${short(total)} in ${hours}h</div>
+            <div class="la-legend">${members.map(m => `<button type="button" class="la-leg" data-uid="${m.uid}" style="--c:${m.color}" title="Show only @${esc(m.name)}">
+                ${avatar(m)}<span>${esc(m.name)}</span><b>+${short(sum(known(m.uid)))}</b></button>`).join("")}</div>
+            ${chart(members, top, 340 - top)}`;
     }
 
     function renderOne() {
         const m = members.find(x => x.uid === one), g = bins.gains[one], k = known(one);
         const best = Math.max(0, ...k), bi = g.indexOf(best), total = sum(k), avg = k.length ? total / k.length : 0;
-        const plot = 186, max = niceMax(Math.max(1, best));
-        const line = (v, cls) => `<div class="la-grid${cls || ""}" style="bottom:${6 + v / max * plot}px">${cls ? "" : `<span>${short(v)}</span>`}</div>`;
         const stat = (l, v) => `<div><span>${l}</span><strong>${v}</strong></div>`;
-        return `<div class="la-one" style="--c:${m.color}">${avatar(m)}<div class="la-name">@${esc(m.name)}</div>
+        return `<div class="la-one">${avatar(m)}<div class="la-name">${esc(m.name)}</div>
             <div class="la-sub">Scored in ${k.filter(x => x > 0).length} of ${k.length} hours</div>
             <button type="button" class="la-back">All players</button>
-            <div class="la-stats">${stat("Total", "+" + short(total))}${stat("Average / h", short(avg))}${stat(best ? `Best · ${clock(bins.edges[bi])}` : "Best hour", short(best))}${stat(bins.partial ? "This hour" : "Last hour", g[HOURS - 1] == null ? "–" : short(g[HOURS - 1]))}</div>
-            <div class="la-big">${[0, max / 2, max].map(v => line(v)).join("")}${eq(one, max, plot)}${avg ? line(avg, " is-avg") : ""}</div></div>${axis()}`;
+            <div class="la-stats">${stat("Total", "+" + short(total))}${stat("Average / h", short(avg))}${stat(best ? `Best · ${clock(bins.edges[bi])}` : "Best hour", short(best))}${stat("Last hour", g[HOURS - 1] == null ? "–" : short(g[HOURS - 1]))}</div>
+            ${chart([m], 108, 232)}</div>`;
     }
 
-    // Bez historie: kolik procent bodů ligy kdo přinesl
+    // Bez historie: koláč, kolik procent bodů ligy kdo přinesl
     function renderShare() {
         const total = sum(members.map(m => m.points));
         if (!total) return "";
         const note = loading ? "Loading hourly history..."
             : league.live ? (league.place > 5000 ? "Hourly history is recorded for the top 5000 leagues" : "Hourly history will show up here soon")
             : "Hourly history starts with the next league season";
+        const R = 78, C = 2 * Math.PI * R;
+        let acc = 0;
+        const parts = members.filter(m => m.points > 0).map(m => {
+            const f = m.points / total, gap = f < 1 ? 3 : 0;
+            const c = `<circle cx="102" cy="120" r="${R}" fill="none" stroke="${m.color}" stroke-width="42" stroke-dasharray="${Math.max(1, f * C - gap)} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 102 120)"/>`;
+            acc += f;
+            return c;
+        }).join("");
         return `<div class="la-title">Who scored the points</div>
-            <div class="la-body">${members.map(m => {
+            <svg viewBox="0 0 408 240" style="top:52px;height:240px" aria-hidden="true">${parts}</svg>
+            <div class="la-shares">${members.map(m => {
                 const pct = m.points / total * 100;
-                return `<div class="la-lane" style="--c:${m.color}">${avatar(m)}<div class="la-name">@${esc(m.name)}</div>
-                    <div class="la-gain">${pct > 0 && pct < 1 ? "&lt;1" : Math.round(pct)}%</div><div class="la-share"><i style="width:${Math.round(pct / 100 * 31) * 11}px"></i></div></div>`;
+                return `<div class="la-share" style="--c:${m.color}">${avatar(m)}<div><span>${esc(m.name)}</span><b>${pct > 0 && pct < 1 ? "&lt;1" : Math.round(pct)}%</b></div></div>`;
             }).join("")}</div><div class="la-note">${note}</div>`;
     }
 
     // ---------- bublina s hodinou ----------
     function hideTip() {
         if (tip) tip.style.display = "none";
-        if (box) box.querySelectorAll(".is-hot").forEach(c => c.classList.remove("is-hot"));
+        const h = box && box.querySelector(".la-hover");
+        if (h) h.innerHTML = "";
     }
     function showTip(i) {
-        hideTip();
-        const cols = box.querySelectorAll(`.la-col[data-i="${i}"]`);
-        if (!cols.length) return;
-        cols.forEach(c => c.classList.add("is-hot"));
-        const who = one != null ? members.filter(m => m.uid === one) : members;
-        const now = bins.partial && i === HOURS - 1;
-        tip.innerHTML = `<b>${clock(bins.edges[i])} – ${now ? "now" : clock(bins.edges[i + 1])}</b>` + who.map(m => {
+        const h = box.querySelector(".la-hover");
+        if (!h || !geo) return;
+        const x = xAt(i);
+        h.innerHTML = `<line x1="${x}" x2="${x}" y1="${geo.T}" y2="${geo.B}" stroke="#262C2D" stroke-opacity="0.4" stroke-width="1.5"/>` + geo.list.map(m => {
             const g = bins.gains[m.uid][i];
-            return `<div style="--c:${m.color}"><u></u>${one != null ? "Points" : esc(m.name)}<em>${g == null ? "no data" : "+" + full(g)}</em></div>`;
+            return g == null ? "" : `<circle cx="${x}" cy="${geo.yAt(g)}" r="5.5" fill="${m.color}" stroke="#FFFFFF" stroke-width="2"/>`;
+        }).join("");
+        tip.innerHTML = `<b>${clock(bins.edges[i])} – ${clock(bins.edges[i + 1])}</b>` + geo.list.map(m => {
+            const g = bins.gains[m.uid][i];
+            return `<div style="--c:${m.color}"><u></u>${geo.list.length === 1 ? "Points" : esc(m.name)}<em>${g == null ? "no data" : "+" + full(g)}</em></div>`;
         }).join("");
         tip.style.display = "block";
-        // stránka je zmenšená přes transform → pozice počítat z layoutu, ne z getBoundingClientRect
-        const col = cols[0], x = col.offsetParent.offsetLeft + col.offsetLeft;
-        const w = tip.offsetWidth, left = x + col.offsetWidth + 10;
-        tip.style.left = (left + w > 408 ? Math.max(4, x - w - 10) : left) + "px";
-        tip.style.top = (one != null ? 128 : Math.max(40, 176 - tip.offsetHeight / 2)) + "px";
+        const w = tip.offsetWidth;
+        tip.style.left = (x + 12 + w > 404 ? Math.max(4, x - w - 12) : x + 12) + "px";
+        tip.style.top = geo.top + geo.T + 4 + "px";
     }
-    // hodina pod kurzorem podle vodorovné pozice (i mezi sloupci)
+    // hodina pod kurzorem (stránka je zmenšená přes transform → přepočet podle šířky svg)
     function hourAt(e) {
-        const g = box.querySelector(".la-eq");
-        if (!bins || !g) return -1;
-        const r = g.getBoundingClientRect(), p = (e.clientX - r.left) / r.width;
-        const area = box.getBoundingClientRect(), y = (e.clientY - area.top) / area.height;
-        return p < 0 || p > 1 || y < (one != null ? 0.34 : 0.1) || y > 0.93 ? -1 : Math.min(HOURS - 1, Math.floor(p * HOURS));
+        const svg = bins && box.querySelector("svg");
+        if (!svg) return -1;
+        const r = svg.getBoundingClientRect(), k = 408 / r.width;
+        const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+        if (y < 0 || y > geo.B + 26 || x < X0 - 10 || x > X1 + 14) return -1;
+        return Math.max(0, Math.min(HOURS - 1, Math.round((x - X0) / (X1 - X0) * (HOURS - 1))));
+    }
+    // jméno v legendě pod kurzorem zvýrazní svou čáru
+    function focusLine(uid) {
+        box.classList.toggle("is-dim", !!uid);
+        box.querySelectorAll(".la-ser").forEach(g => g.classList.toggle("is-top", g.dataset.uid === uid));
     }
 
     function select(uid) { one = uid; hideTip(); render(); }
@@ -247,18 +291,21 @@
         box.className = "la";
         box.setAttribute("aria-label", "Player activity");
         tab.appendChild(box);
-        box.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const i = hourAt(e); if (i < 0) hideTip(); else showTip(i); } });
-        box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
-        let touch = false;
-        box.addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; });
+        box.addEventListener("pointermove", e => {
+            if (e.pointerType !== "mouse" || !bins) return;
+            const leg = e.target.closest(".la-leg");
+            focusLine(leg ? leg.dataset.uid : "");
+            const i = hourAt(e);
+            if (i < 0) hideTip(); else showTip(i);
+        });
+        box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hideTip(); focusLine(""); } });
         box.addEventListener("click", e => {
             if (!bins) return;
             if (e.target.closest(".la-back")) return select(null);
-            // dotyk na sloupce = hodina, dotyk na jméno / profilovku = velký graf
-            const i = touch && e.detail ? hourAt(e) : -1;
-            if (i >= 0 && (one != null || e.target.closest(".la-eq"))) return showTip(i);
-            const lane = e.target.closest(".la-lane");
-            if (lane && one == null) select(Number(lane.dataset.uid));
+            const leg = e.target.closest(".la-leg");
+            if (leg) return select(Number(leg.dataset.uid));
+            const i = hourAt(e);
+            if (i >= 0) showTip(i); else hideTip();
         });
         document.addEventListener("click", e => {
             const card = e.target.closest && e.target.closest("#membersListContainer .member-card");
